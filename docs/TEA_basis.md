@@ -57,7 +57,7 @@ C_BM = C_P x (800/567) x [F_BM + (F_M - 1)] (material factor added, not multipli
 | Stage I cooler | see section 2 | Ti tubes | Eq. 16.40 |
 
 Design point: reactors 6.30, mixers 1.31, drums 1.67, centrifuges 1.64, pumps 1.22, blower 0.15, Stage V 4.07,
-storage 2.15, miscellaneous + cooler 0.55, MVR 42.09 -> TBM $61.16 M (SI Table S21).
+storage 2.15, miscellaneous + cooler 0.55, MVR 42.09 -> TBM $61.16 M (SI Table S17).
 
 ### 3.2 Brine concentration (MVR)
 
@@ -205,7 +205,7 @@ $330/t in Korea (2.2 times) and $360/t in Japan (1.08 times the 50,000 JPY/t fee
 | `electrolysis.element_area_m2` | 2.72 | m2 | `tk_nucera` | Active area per element (reporting only) |
 | `electrolysis.hcl_synthesis_efficiency` | 0.985 | - | `energystar2025` | Cl2 + H2 -> HCl synthesis conversion 98-99 % (also divides the cell duty) |
 | `electrolysis.membrane_area_per_t_yr` | 0.014541774709106267 | m2/(t NaOH/yr) | `stoich` | 1 / (j x 8000 h x 3600 s x CE / F x M_NaOH) |
-| `electrolysis.membrane_usd_m2` | 1000 | $/m2 | `bref_cak2014` | Membrane replacement (assumption); 1925 $/m2 with gaskets (BREF p.177) as the high end |
+| `electrolysis.membrane_usd_m2` | 1000 | $/m2 | `bref_cak2014` | Membrane replacement, BREF p.177 average EUR 500/m2 (2010) = $963 in 2025 dollars, rounded up; 1925 $/m2 with gaskets as the high end |
 | `electrolysis.membrane_life_yr` | 4 | yr | `bref_cak2014` | Membrane replacement interval |
 
 **regen** (used in `tea.prepare (purge), capex (brine water), opex (purge cost)`)

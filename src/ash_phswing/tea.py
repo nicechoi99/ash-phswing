@@ -3,7 +3,7 @@
     case = base_case('EU')                      # region defaults from data/parameters
     res = evaluate(case)                        # flowsheet -> sizing -> CAPEX -> OPEX -> DCF
     res['NPV'], res['MSP'], res['LC']           # M$, $/kg, $/kg
-    rep = report(res)                           # CAPEX / OPEX / revenue breakdown (SI Tables S23-S25)
+    rep = report(res)                           # CAPEX / OPEX / revenue breakdown (SI Tables S20-S21)
 
 Definitions (main text Eqs. 3-4):
     LC   levelized cost         = (CRF x TCI + OPEX) / calcium products
@@ -225,7 +225,7 @@ def npv(case):
     return evaluate(case)['NPV']
 
 
-# ---------------------------------------------------------------- report (SI Tables S21, S23-S25)
+# ---------------------------------------------------------------- report (SI Tables S17, S20-S21)
 def report(q):
     """CAPEX, OPEX and revenue breakdown of one evaluated case (M$ and M$/yr)."""
     M = 1e6

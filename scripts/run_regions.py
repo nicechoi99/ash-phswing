@@ -1,4 +1,4 @@
-"""Regional cases of the co-located plant (SI Table S27): EU, US Gulf Coast, Korea 2027 and Japan (the typical
+"""Regional cases of the co-located plant (SI Table S23): EU, US Gulf Coast, Korea 2027 and Japan (the typical
 off-site disposal fee of 50,000 JPY/t and the fee of 65,000 JPY/t agreed in Chiba Prefecture).  Same plant and host power; the fee, labor rate and location factor change.
 
     python -X utf8 scripts/run_regions.py

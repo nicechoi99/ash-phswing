@@ -76,7 +76,7 @@ def power_cases(F=None):
 
 
 def assess(q, F=None):
-    """Power cases of SI Table S35 plus the break-even emission factors."""
+    """Power cases of SI Table S30 plus the break-even emission factors."""
     F = params.lca() if F is None else F
     inv = inventory(q)
     out = []

@@ -1,4 +1,4 @@
-"""Monte Carlo of the NPV (SI Fig. S20): 3,000 triangular draws per region on the sourced cost ranges, fee held.
+"""Monte Carlo of the NPV (not reported in the article; sourced ranges of SI Table S25): 3,000 triangular draws per region on the sourced cost ranges, fee held.
 
     python -X utf8 scripts/run_montecarlo.py [--N 3000] [--seed 261006] [--n-eval K]
 

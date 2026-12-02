@@ -9,7 +9,7 @@ EU,prices,"Product prices, commodity band Ca(OH)2 200-235, PCC 205-245 $/t",A,20
 EU,aace,"Capital accuracy AACE 18R-97 Class 4, -20 / +30 % (uncertainty, not a lever)",A,-20 / +30 %,location_factor=0.8,location_factor=1.3,aace18r97
 EU,ca,"Chlor-alkali capital $1,184 (Hanwha 2021) / $1,925 (BREF) per t Cl2/yr; base $1,405 (Schmittinger)",A/B,"1,184 / 1,925 $/t",ca_usd_per_t_cl2=1184.0,ca_usd_per_t_cl2=1925.0,hanwha2021;schmittinger2011;bref_cak2014
 EU,energy,"Electrolysis energy, Euro Chlor IS12 2.27 / 2.94 MWh/t Cl2 (base BREF 2.4 AC)",B,2.27 / 2.94 MWh/t Cl2,energy_kwh_per_t_naoh=2047.5889929078014,energy_kwh_per_t_naoh=2641.4769929078016,eurochlor_is12
-EU,membrane,"Membrane replacement $1,000/m2 per 4 yr (assumption, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
+EU,membrane,"Membrane replacement $1,000/m2 per 4 yr (BREF p.177 EUR 500/m2 in 2010, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
 EU,mvr,MVR USBR Report 149 $305k (base) / $328k per t/h,A,305 / 328 k$ per t/h,,mvr_usd_per_tph=328000.0,usbr149
 EU,maint,Maintenance 3 (base) / 5 % of TDC (Towler p.280),A,3 / 5 %,,maint_rest=0.02173913043478261;maint_mvr=0.02173913043478261;maint_ca=0.02173913043478261,towler2021
 EU,site,Site preparation 10 % (base) / 20 % (Seider p.442 grass-roots range),A,10 / 20 %,,site_frac=0.2,seider2016
@@ -23,7 +23,7 @@ US,prices,"Product prices, commodity band Ca(OH)2 200-235, PCC 205-245 $/t",A,20
 US,aace,"Capital accuracy AACE 18R-97 Class 4, -20 / +30 % (uncertainty, not a lever)",A,-20 / +30 %,location_factor=0.8,location_factor=1.3,aace18r97
 US,ca,"Chlor-alkali capital $1,184 (Hanwha 2021) / $1,925 (BREF) per t Cl2/yr; base $1,405 (Schmittinger)",A/B,"1,184 / 1,925 $/t",ca_usd_per_t_cl2=1184.0,ca_usd_per_t_cl2=1925.0,hanwha2021;schmittinger2011;bref_cak2014
 US,energy,"Electrolysis energy, Euro Chlor IS12 2.27 / 2.94 MWh/t Cl2 (base BREF 2.4 AC)",B,2.27 / 2.94 MWh/t Cl2,energy_kwh_per_t_naoh=2047.5889929078014,energy_kwh_per_t_naoh=2641.4769929078016,eurochlor_is12
-US,membrane,"Membrane replacement $1,000/m2 per 4 yr (assumption, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
+US,membrane,"Membrane replacement $1,000/m2 per 4 yr (BREF p.177 EUR 500/m2 in 2010, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
 US,mvr,MVR USBR Report 149 $305k (base) / $328k per t/h,A,305 / 328 k$ per t/h,,mvr_usd_per_tph=328000.0,usbr149
 US,maint,Maintenance 3 (base) / 5 % of TDC (Towler p.280),A,3 / 5 %,,maint_rest=0.02173913043478261;maint_mvr=0.02173913043478261;maint_ca=0.02173913043478261,towler2021
 US,site,Site preparation 10 % (base) / 20 % (Seider p.442 grass-roots range),A,10 / 20 %,,site_frac=0.2,seider2016
@@ -35,7 +35,7 @@ KR,prices,"Product prices, commodity band Ca(OH)2 200-235, PCC 205-245 $/t",A,20
 KR,aace,"Capital accuracy AACE 18R-97 Class 4, -20 / +30 % (uncertainty, not a lever)",A,-20 / +30 %,location_factor=0.8,location_factor=1.3,aace18r97
 KR,ca,"Chlor-alkali capital $1,184 (Hanwha 2021) / $1,925 (BREF) per t Cl2/yr; base $1,405 (Schmittinger)",A/B,"1,184 / 1,925 $/t",ca_usd_per_t_cl2=1184.0,ca_usd_per_t_cl2=1925.0,hanwha2021;schmittinger2011;bref_cak2014
 KR,energy,"Electrolysis energy, Euro Chlor IS12 2.27 / 2.94 MWh/t Cl2 (base BREF 2.4 AC)",B,2.27 / 2.94 MWh/t Cl2,energy_kwh_per_t_naoh=2047.5889929078014,energy_kwh_per_t_naoh=2641.4769929078016,eurochlor_is12
-KR,membrane,"Membrane replacement $1,000/m2 per 4 yr (assumption, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
+KR,membrane,"Membrane replacement $1,000/m2 per 4 yr (BREF p.177 EUR 500/m2 in 2010, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
 KR,mvr,MVR USBR Report 149 $305k (base) / $328k per t/h,A,305 / 328 k$ per t/h,,mvr_usd_per_tph=328000.0,usbr149
 KR,maint,Maintenance 3 (base) / 5 % of TDC (Towler p.280),A,3 / 5 %,,maint_rest=0.02173913043478261;maint_mvr=0.02173913043478261;maint_ca=0.02173913043478261,towler2021
 KR,site,Site preparation 10 % (base) / 20 % (Seider p.442 grass-roots range),A,10 / 20 %,,site_frac=0.2,seider2016
@@ -48,7 +48,7 @@ JPK,prices,"Product prices, commodity band Ca(OH)2 200-235, PCC 205-245 $/t",A,2
 JPK,aace,"Capital accuracy AACE 18R-97 Class 4, -20 / +30 % (uncertainty, not a lever)",A,-20 / +30 %,location_factor=0.9199999999999999,location_factor=1.4949999999999999,aace18r97
 JPK,ca,"Chlor-alkali capital $1,184 (Hanwha 2021) / $1,925 (BREF) per t Cl2/yr; base $1,405 (Schmittinger)",A/B,"1,184 / 1,925 $/t",ca_usd_per_t_cl2=1184.0,ca_usd_per_t_cl2=1925.0,hanwha2021;schmittinger2011;bref_cak2014
 JPK,energy,"Electrolysis energy, Euro Chlor IS12 2.27 / 2.94 MWh/t Cl2 (base BREF 2.4 AC)",B,2.27 / 2.94 MWh/t Cl2,energy_kwh_per_t_naoh=2047.5889929078014,energy_kwh_per_t_naoh=2641.4769929078016,eurochlor_is12
-JPK,membrane,"Membrane replacement $1,000/m2 per 4 yr (assumption, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
+JPK,membrane,"Membrane replacement $1,000/m2 per 4 yr (BREF p.177 EUR 500/m2 in 2010, base) / with gaskets $1,925 (BREF p.177)",A,"$1,000 / $1,925 per m2",,membrane_usd_m2=1925.0;membrane_life_yr=4.0,bref_cak2014
 JPK,mvr,MVR USBR Report 149 $305k (base) / $328k per t/h,A,305 / 328 k$ per t/h,,mvr_usd_per_tph=328000.0,usbr149
 JPK,maint,Maintenance 3 (base) / 5 % of TDC (Towler p.280),A,3 / 5 %,,maint_rest=0.02173913043478261;maint_mvr=0.02173913043478261;maint_ca=0.02173913043478261,towler2021
 JPK,site,Site preparation 10 % (base) / 20 % (Seider p.442 grass-roots range),A,10 / 20 %,,site_frac=0.2,seider2016

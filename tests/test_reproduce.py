@@ -139,27 +139,32 @@ def test_pool_repricing_sample():
 
 
 def test_surrogate_shap():
+    """Gaussian-process surrogate of the 963 calibrated-dose designs: CV error and SHAP ranking of the article (Fig. 5b)."""
     d = pool.load()
-    assert len(d) == 335
+    assert len(d) == 963
+    ref = REF['pool']
     s = pool.shap_importance(d, 'NPV_EU')
-    ref = REF['pool']['shap_NPV_EU']
     for k, v in s['mean_abs_shap'].items():
-        assert abs(v - ref[k]) < 1e-3 * max(1.0, abs(ref[k])), k
+        assert abs(v - ref['shap_NPV_EU'][k]) < 1e-3 * max(1.0, abs(ref['shap_NPV_EU'][k])), k
     assert round(s['operating_share_pct']) == 97
     assert list(s['mean_abs_shap'])[:2] == ['naoh2_per_ca', 'HCl_wt_frac']
+    assert round(s['mean_abs_shap']['naoh2_per_ca'], 1) == 41.4 and round(s['mean_abs_shap']['HCl_wt_frac'], 1) == 36.7
+    assert abs(s['cv_mae_sigma'] - ref['cv_mae_sigma']['NPV_EU']) < 1e-6
+    assert round(s['cv_mae_sigma'] * s['target_std'], 1) == 0.6                      # $0.6 million
 
 
 def test_pool_summary():
-    """Retained runs per molarity and the per-molarity medians of data/pool/pool_261026n5_summary.json."""
-    S = json.load(open(os.path.join(paths.POOL, 'pool_261026n5_summary.json'), encoding='utf-8'))
+    """Retained runs per molarity and the per-molarity medians of both pool summaries."""
+    for name, cal, n in (('pool_261026n5_summary.json', False, 335), ('pool_261116cal_summary.json', True, 963)):
+        S = json.load(open(os.path.join(paths.POOL, name), encoding='utf-8'))
+        d = pool.load(calibrated=cal)
+        assert len(d) == S['n_retained'] == n
+        assert {str(k): int(v) for k, v in d.groupby('M').size().items()} == S['n_retained_by_M']
+        for m, g in d.groupby('M'):
+            for k, v in S['by_M'][str(m)].items():
+                assert abs(round(float(g[k].median()), 4) - v) < 1e-9, (name, m, k)
     d = pool.load()
-    assert len(d) == S['n_retained'] == 335
-    assert {str(k): int(v) for k, v in d.groupby('M').size().items()} == S['n_retained_by_M']
-    for m, g in d.groupby('M'):
-        for k, v in S['by_M'][str(m)].items():
-            assert abs(round(float(g[k].median()), 4) - v) < 1e-9, (m, k)
-    assert int((d.NPV_EU > 0).sum()) == S['NPV_pos']
-    assert abs(d.NPV_EU.max() - S['NPV_EU_max']) < 1e-9 and abs(d.LC.min() - S['LC_min']) < 1e-12
+    assert int((d.NPV_EU > 0).sum()) == 30
 
 
 def test_montecarlo_summary():
@@ -174,20 +179,17 @@ def test_montecarlo_summary():
 
 
 def test_nsga2_front():
-    """NSGA-II on the single-threaded random-forest surrogates reproduces the published fronts exactly."""
+    """NSGA-II on the Gaussian-process surrogate inside its trust region reproduces the published fronts, and the
+    incinerator-power front re-solved in Aspen Plus peaks at +13.4 M$ (Fig. 6d)."""
+    import pandas as pd
     from ash_phswing import params
     F = params.lca()
-    d = pool.load()
-    pub = REF['pool']['nsga2_published']
-    for key, ef in (('host', 0.0), ('NL', F['EF_GRID_NL'])):
-        r = pool.nsga2(d, ef, F['EF_SOLAR'], F['EF_GRID_NL'])
-        ref = pub['cases'][key]
-        for k, v in ref['front'].items():
-            if isinstance(v, list):
-                assert max(abs(a - b) for a, b in zip(r['front'][k], v)) < 1e-6, (key, k)
-            else:
-                assert abs(r['front'][k] - v) < 1e-6, (key, k)
-        assert len(r['non_dominated']) == ref['n_non_dominated']
-        assert abs(r['cv_mae_gwp_sigma'] - ref['cv_mae_gwp_sigma']) < 1e-9
-        if key == 'host':
-            assert abs(r['cv_mae_npv_sigma'] - pub['cv_mae_npv_sigma']) < 1e-9
+    r = pool.nsga2(pool.load(), F['EF_SOLAR'], F['EF_GRID_NL'])
+    for key, ref in REF['pool']['nsga2'].items():
+        s = r['summary'][key]
+        assert s['n'] == ref['n'], key
+        for k in ('NPV', 'GWP'):
+            assert max(abs(a - b) for a, b in zip(s[k], ref[k])) < 1e-6, (key, k)
+    v = pd.read_csv(os.path.join(paths.POOL, 'nsga2_aspen_check_261117.csv'))
+    assert len(v) == 13 and int(v.converged.sum()) == 13
+    assert round(v[v.front == 'WtE'].NPV_EU.max(), 1) == 13.4

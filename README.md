@@ -33,7 +33,7 @@ python -m pip install -r requirements.txt
 ```
 
 Python 3.10 or newer (tested with Python 3.14.4 on Windows 11). `requirements.txt` pins the versions used for the recorded
-outputs (numpy, pandas, scipy, scikit-learn, xgboost, shap, pymoo, pytest). The scripts and tests put `src/` on the path
+outputs (numpy, pandas, scipy, scikit-learn, shap, pymoo, pytest). The scripts and tests put `src/` on the path
 themselves; `pip install -e .` is optional. The Aspen Plus drivers in `scripts/aspen/` also need pywin32.
 
 ## Reproducing the article
@@ -41,14 +41,14 @@ themselves; `pip install -e .` is optional. The Aspen Plus drivers in `scripts/a
 | command | reproduces | article item |
 |---|---|---|
 | `python -m pytest tests` | 20 checks against the published values (about 5 min) | all items below |
-| `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, GWP | Section 2.3, Fig. 4b-f, SI Tables S23-S25 and S35 |
-| `python scripts/run_regions.py` | Europe, United States, Korea and Japan (50,000 and 65,000 JPY/t) | SI Table S27, SI Figs. S16-S17 |
-| `python scripts/run_ph3_ladder.py` | Stage III pH 12.2-14.0 and the choice of the design pH | Section 2.4, SI Fig. S25a |
-| `python scripts/run_sensitivity.py` | uniform +-20 % and sourced-range tornados (the uniform one also returns a total-capital bar, which Fig. 5a replaces with the Class 4 accuracy band of Section 2.4) | Fig. 5a, SI Fig. S19 |
-| `python scripts/run_montecarlo.py` | 3,000 triangular draws per region on the sourced ranges | Section 2.4, SI Fig. S20 |
-| `python scripts/run_surrogate_shap.py` | surrogate learning curve, Bayesian-optimization check, SHAP, elasticities | Fig. 5b, SI Figs. S28-S29 |
-| `python scripts/run_nsga2.py` | NSGA-II fronts of EU NPV against net GWP | Fig. 6d, SI Fig. S30 |
-| `python scripts/price_pool.py` | re-prices the 347 converged runs among the 348 saved campaign solutions into the 335-run pool | SI Section S15 |
+| `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, GWP | Section 2.3, Fig. 4b-f, SI Tables S20, S21 and S30 |
+| `python scripts/run_regions.py` | Europe, United States, Korea and Japan (50,000 and 65,000 JPY/t) | SI Table S23, SI Fig. S11 |
+| `python scripts/run_ph3_ladder.py` | Stage III pH 12.2-14.0 and the choice of the design pH | Section 2.4, SI Fig. S16 |
+| `python scripts/run_sensitivity.py` | uniform +-20 % and sourced-range tornados (the uniform one also returns a total-capital bar, which Fig. 5a replaces with the Class 4 accuracy band of Section 2.4) | Fig. 5a, SI Table S25 |
+| `python scripts/run_montecarlo.py` | 3,000 triangular draws per region on the sourced ranges | code availability only (ranges of SI Table S25) |
+| `python scripts/run_surrogate_shap.py` | Gaussian-process surrogate of the 963 calibrated-dose designs: five-fold CV, learning curve, SHAP, elasticities | Fig. 5b, SI Section S15, SI Fig. S18 |
+| `python scripts/run_nsga2.py` | NSGA-II fronts of EU NPV against net GWP on the surrogate, inside its trust region; Aspen re-solve of the 13 front designs | Fig. 6d, SI Section S15 |
+| `python scripts/price_pool.py` | re-prices the 347 converged runs among the 348 saved solutions of the first campaign into its 335-run pool | SI Section S15 |
 
 Run the commands from the repository root (`python -X utf8 ...` on Windows consoles). Each script prints its results next to
 the published values and writes JSON and CSV files to `results/`.
@@ -73,10 +73,12 @@ Produced by the commands above with the pinned versions; every value agrees with
 | EU NPV at Stage III pH 12.5 / 13.0 / 13.2 / 13.4 / 14.0 (M$) | -42.9 / +9.1 / +9.2 / +4.8 / -54.6 |
 | Monte Carlo, 3,000 draws: EU median (5-95 %) / P(NPV > 0) | -61.2 M$ (-169.0 to +28.3) / 14.7 % |
 | Monte Carlo median and P(NPV > 0): Japan 50,000 JPY/t / Korea / United States | -86.6 (6.5 %) / -237.1 (0 %) / -291.7 (0 %) |
-| campaign pool: retained runs / runs with positive EU NPV / best EU NPV (M$) | 335 / 44 / +30.6 |
-| surrogate hold-out MAE, levelized cost (sigma) / Bayesian optimization reaches the minimum after | 0.434 -> 0.069 / 13 iterations |
-| mean abs. SHAP on EU NPV: NaOH dose Stage III / HCl concentration / T Stage III (M$); operating share | 42.8 / 37.9 / 14.4; 96.9 % |
-| NSGA-II front, incinerator power: NPV (M$) / net GWP (kg CO2-eq/t ash) | -150.2 to +26.7 / -511.2 to -506.7 |
+| calibrated-dose pool: designs / designs with positive EU NPV / best EU NPV (M$) | 963 / 30 / +12.2 |
+| Gaussian-process surrogate, five-fold CV MAE: EU NPV / net GWP / levelized cost (sigma) | 0.008 ($0.6 M) / 0.006 / 0.008 |
+| learning curve, levelized cost, hold-out MAE (sigma) | 0.022 -> 0.008 ($2 per t) |
+| mean abs. SHAP on EU NPV: Stage III NaOH ratio / HCl concentration (M$); operating share | 41.4 / 36.7; 97 % |
+| NSGA-II front, incinerator power: NPV (M$) / net GWP (kg CO2-eq/t ash) | +1.5 to +13.4 / -452.0 to -449.1 |
+| Aspen re-solve of the 13 NSGA-II front designs: converged / best EU NPV, incinerator power (M$) | 13 of 13 / +13.4 |
 | re-pricing the 347 converged solutions: largest relative difference from the pool table | 1.6e-13 |
 
 ## Data
@@ -85,10 +87,14 @@ Produced by the commands above with the pinned versions; every value agrees with
   exported with `ash_phswing.flowsheet.export_pickle`); `data/aspen/ladder/`: the Stage III pH ladder;
   `data/aspen/feeds.json`: feed compositions and acid doses.
 - `data/aspen/model/261106_AshpHSwing5M-NaOH5N_Run2Feed_MVR-HClAbsorber-StageVBatch-PaperTags.bkp`: the full design-point
-  flowsheet with the block and stream names of the article (SI Fig. S7, SI Table S18).
+  flowsheet with the block and stream names of the article (SI Fig. S5, SI Table S15).
   `data/aspen/model/261026_AshpHSwing5M-NaOH5N_MVR-Converged.bkp`: the template that the drivers in `scripts/aspen/` open.
 - `data/pool/aspen_pool_261026n5.zip`: the 348 saved campaign solutions (347 meet the convergence gate) and the 350-run log;
   `data/pool/pool_261026n5.csv`: the 335 retained designs priced on the European and US cases.
+- `data/pool/pool_261116cal.csv`: the 963 calibrated-dose designs (Stage I dose at or below 0.7396) behind the surrogate,
+  SHAP and NSGA-II results, with `pool_261116cal_summary.json`; `data/pool/nsga2_aspen_check_261117.csv`: the Aspen re-solve
+  of the 13 NSGA-II front designs. The saved Aspen solutions of the second campaign are not included (about 1 GB); the
+  priced table is.
 - `data/parameters/`: every cost, region, sensitivity, Monte Carlo and emission-factor input with its source key;
   sources are resolved in `data/parameters/sources.csv`.
 - `data/reference/canon_261026n5_reference.json`: the published values that the tests and scripts compare against.
@@ -112,6 +118,11 @@ bisection on the NaOH feed outside the flowsheet; Stage I is pinned at the calib
 
 ## Changes
 
+- 1.0.2 (2026-12-02): the surrogate analyses follow the article. One Gaussian process replaces the XGBoost and random-forest
+  surrogates; the analyses use the 963 calibrated-dose designs (`data/pool/pool_261116cal.csv`); SHAP is permutation SHAP;
+  NSGA-II runs on the sampled campaign variables inside a trust region of the Gaussian process, with the Aspen re-solve of
+  its 13 front designs; Bayesian optimization removed; Supplementary cross-references renumbered to the published
+  Supporting Information. The cost and LCA results are unchanged.
 - 1.0.1 (2026-11-12): documentation brought in line with the article (Stage I dose 10.42 mol HCl per kg in
   `docs/optimization_sensitivity.md`, Stage III NaOH 75.0 t/h in `docs/TEA_basis.md`, 347 of the 350 campaign runs meet the
   convergence gate); the Stage III pH ladder extended to pH 14.0 with three saved solutions (SI Fig. S25a). Every

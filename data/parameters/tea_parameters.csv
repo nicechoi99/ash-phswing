@@ -37,7 +37,7 @@ electrolysis.current_density,6000,A/m2,tk_nucera,Membrane current density
 electrolysis.element_area_m2,2.72,m2,tk_nucera,Active area per element (reporting only)
 electrolysis.hcl_synthesis_efficiency,0.985,-,energystar2025,Cl2 + H2 -> HCl synthesis conversion 98-99 % (also divides the cell duty)
 electrolysis.membrane_area_per_t_yr,0.014541774709106267,m2/(t NaOH/yr),stoich,1 / (j x 8000 h x 3600 s x CE / F x M_NaOH)
-electrolysis.membrane_usd_m2,1000,$/m2,bref_cak2014,Membrane replacement (assumption); 1925 $/m2 with gaskets (BREF p.177) as the high end
+electrolysis.membrane_usd_m2,1000,$/m2,bref_cak2014,Membrane replacement, BREF p.177 average EUR 500/m2 (2010) = $963 in 2025 dollars, rounded up; 1925 $/m2 with gaskets as the high end
 electrolysis.membrane_life_yr,4,yr,bref_cak2014,Membrane replacement interval
 regen.anolyte_g_l,220,g/L NaCl,schmittinger2011,Depleted anolyte purged to control sulfate
 regen.anolyte_density,1.148,kg/L,schmittinger2011,Density of the depleted anolyte

@@ -1,4 +1,4 @@
-"""One-at-a-time NPV sensitivity: uniform +-20 % (Main Fig. 5a) and both ends of the sourced ranges (SI Fig. S19).
+"""One-at-a-time NPV sensitivity: uniform +-20 % (Main Fig. 5a) and both ends of the sourced ranges (SI Table S25).
 
     python -X utf8 scripts/run_sensitivity.py [--regions EU US KR JPK]
 """
