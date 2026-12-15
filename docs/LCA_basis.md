@@ -44,16 +44,16 @@ ash haul (co-located plant).
 
 | case | net (kg CO2-eq/t ash) | footprint (kg CO2-eq/kg) |
 |---|---|---|
-| incinerator power (base) | -446.2 | 0.0277 |
-| EU renewable PPA | -389.6 | 0.1594 |
-| France grid | -336.5 | 0.283 |
-| Netherlands grid | +182.5 | 1.489 |
-| Germany grid | +223.2 | 1.584 |
-| Korean grid | +534.4 | 2.308 |
+| incinerator power (base) | -445.4 | 0.0286 |
+| EU renewable PPA | -388.7 | 0.1605 |
+| France grid | -335.6 | 0.284 |
+| Netherlands grid | +183.8 | 1.493 |
+| Germany grid | +224.5 | 1.588 |
+| Korean grid | +536.0 | 2.313 |
 
-Neutral power EF 0.311 kg/kWh, parity EF 0.195 kg/kWh, conventional lime + PCC mix 0.696 kg/kg (SI Section S14).
-Base-case ledger per t ash: plant landfill +92.1, avoided ash landfill -250.8, lime credit -224.1, PCC credit -75.3,
-water, soda ash, sludge and purge water +5.1, CO2 vented by the carbonators +6.8.
+Neutral power EF 0.310 kg/kWh, parity EF 0.195 kg/kWh, conventional lime + PCC mix 0.696 kg/kg (SI Section S12).
+Base-case ledger per t ash: plant landfill +92.1, avoided ash landfill -250.8, lime credit -223.7, PCC credit -75.3,
+water, soda ash, sludge and purge water +5.5, CO2 vented by the carbonators +6.8.
 
 ## 5. Factors (`data/parameters/lca_factors.csv`)
 

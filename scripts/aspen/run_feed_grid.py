@@ -191,7 +191,7 @@ def main():
     ap.add_argument('cases', nargs='*')
     ap.add_argument('--workers', type=int, default=5)
     ap.add_argument('--redo-failed', action='store_true')
-    ap.add_argument('--template', default=os.path.join(ROOT, 'data', 'aspen', 'model', '261026_AshpHSwing5M-NaOH5N_MVR-Converged.bkp'))
+    ap.add_argument('--template', default=os.path.join(ROOT, 'data', 'aspen', 'model', '261209_AshpHSwing5M_CaOHion.bkp'))
     ap.add_argument('--feeds', default=os.path.join(ROOT, 'data', 'aspen', 'feeds.json'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'results', 'aspen', 'feed_grid'))
     a = ap.parse_args()

@@ -212,7 +212,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--workers', type=int, default=7)
     ap.add_argument('--M', type=int, nargs='*', default=[5, 4, 3, 2, 1])
-    ap.add_argument('--template', default=os.path.join(ROOT, 'data', 'aspen', 'model', '261026_AshpHSwing5M-NaOH5N_MVR-Converged.bkp'))
+    ap.add_argument('--template', default=os.path.join(ROOT, 'data', 'aspen', 'model', '261209_AshpHSwing5M_CaOHion.bkp'))
     ap.add_argument('--template-dir', default=None, help='directory holding b1M.bkp ... b5M.bkp (one template per molarity)')
     ap.add_argument('--feeds', default=os.path.join(ROOT, 'data', 'aspen', 'feeds.json'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'results', 'aspen', 'campaign'))

@@ -14,7 +14,7 @@
 * Design point (`run_design_point.py`): composite feed, 5 M HCl, pH2 11.0, pH3 13.0, 25 C, NAOH2 at 5 N (17 wt%, set in
   the template); the Stage III ladder pH3 12.0-14.0
   uses the same protocol (pH3 12.0 is infeasible: the brine carries too little sodium to regenerate the Stage I acid).
-* **Stage II buffer jump, upper-branch rule** (`run_feed_grid.py`, feed-concentration grid behind SI Fig. S15): Stage II titrates
+* **Stage II buffer jump, upper-branch rule** (`run_feed_grid.py`, feed-concentration grid behind SI Fig. S9): Stage II titrates
   across a jump near pH 11 where the RGibbs model has two steady states. When the bisection bracket on NaOH1 collapses
   (< 0.5 % of the flow) while pH2 is still more than 0.10 off 11.0, the upper branch is taken: the smallest bisected NaOH1 flow
   whose pH2 was at or above 11.0 (x 1.0002); Stage III is re-bisected on it and the state is accepted when 10.95 <= pH2 <= 11.40.
@@ -34,16 +34,16 @@
   (pH2 reported, not gated): 347 of 350 runs. Aspen solutions are saved for 348 runs; run 41 at 1 M ends at
   pH3 12.71 against its target of 12.56 and is not priced.
 * Pricing (`scripts/price_pool.py`, `pool_pricing.py`): each converged solution priced on the EU and US base cases; salt-deficit
-  runs priced with full regeneration; economic guard 0.2 < LC < 5 $/kg (7 of the 347 runs dropped); trim of the top 1 % levelized cost and
-  the bottom 1 % EU NPV -> **335 retained** (`data/pool/pool_261026n5.csv`). Re-pricing the shipped Aspen solutions
-  (`data/pool/aspen_pool_261026n5.zip`) reproduces every column of the pool table to 1.6e-13 (relative).
+  runs priced with full regeneration; economic guard 0.2 < LC < 5 $/kg (10 of the 347 runs dropped); trim of the top 1 % levelized cost and
+  the bottom 1 % EU NPV -> **332 retained** (`data/pool/pool_261026n5.csv`). Re-pricing the shipped Aspen solutions
+  (`data/pool/aspen_pool_261026n5.zip`) reproduces every column of the pool table to 1.8e-13 (relative).
 * **Calibrated-dose pool** (`data/pool/pool_261116cal.csv`, the pool behind every surrogate result of the article). Above the
   calibrated dose (0.7396 of the chloride-corrected base) the model dissolves calcium that the bench leach does not release, so
   a second campaign sampled the same space with the Stage I dose capped at 0.7396 (800 runs, plus 50 runs at the Stage II
-  corners). With the runs of the first campaign at or below the cap, 975 converged solutions were priced; the economic guard
-  dropped 21 and the analyses keep **963 designs** (1-5 M: 173 / 184 / 185 / 187 / 234), 30 with a positive EU NPV
+  corners). With the runs of the first campaign at or below the cap, 969 converged solutions were priced; the economic guard
+  dropped 23 and the analyses keep **955 designs** (1-5 M: 171 / 184 / 185 / 184 / 231), 16 with a positive EU NPV
   (`data/pool/pool_261116cal_summary.json`). `pool.load()` reads this pool; `pool.load(calibrated=False)` reads the first-campaign
-  pool of 335.
+  pool of 332.
 
 ## 3. Surrogate and importance (`src/ash_phswing/pool.py`, `scripts/run_surrogate_shap.py`)
 
@@ -53,13 +53,12 @@
 * Surrogate (`pool.GPSurrogate`): one Gaussian process for every target, constant x Matern 5/2 with one length scale per input
   (bounds 0.05-100) + white noise, `normalize_y=True`, `random_state=0`, inputs scaled to [0, 1] over the pool box.
 * Five-fold cross-validation (`KFold(5, shuffle=True, random_state=0)`), mean absolute error over the standard deviation of the
-  target: EU NPV 0.008 sigma ($0.6 M), net GWP with incinerator power 0.006 sigma, levelized cost 0.008 sigma; a predictor that
-  returns the training mean scores 0.80 / 0.73 / 0.64 sigma.
-* Learning curve (levelized cost, 25 % hold-out, seed 0, 8 training sizes 108-722): 0.022 sigma -> 0.008 sigma ($2 per t; hold-out
-  standard deviation $277 per t), mean predictor 0.70 sigma (SI Fig. S18).
-* SHAP: permutation SHAP (`shap.explainers.Permutation`, 50 background designs, seed 0) of the GP fitted on all 963 designs.
-  EU NPV: Stage III NaOH ratio 41.4 M$, HCl concentration 36.7, then Stage I dose, T1 and Stage II NaOH (2.4-2.6 each);
-  operating variables carry 97 % of the importance (levelized cost: 95 %).
+  target: EU NPV 0.009 sigma ($0.7 M), net GWP with incinerator power 0.008 sigma, levelized cost 0.007 sigma.
+* Learning curve (levelized cost, 25 % hold-out, seed 0, 8 training sizes): 0.056 sigma -> 0.016 sigma ($5 per t), mean predictor
+  0.68 sigma (SI Section S14).
+* SHAP: permutation SHAP (`shap.explainers.Permutation`, 50 background designs, seed 0) of the GP fitted on all 955 designs.
+  EU NPV: Stage III NaOH ratio 42.6 M$, HCl concentration 37.4, then Stage I dose, T1 and Stage II NaOH (2.5-2.6 each);
+  operating variables carry 96 % of the importance (levelized cost: 94 %).
 * Elasticity: for each input, every design is perturbed to 1.1x and 0.9x (clipped to the pool box), elasticity =
   mean[(f(x+) - f(x-)) / |f(x)| / ((x+ - x-) / x)] on the GP.
 
@@ -74,14 +73,14 @@
   cross-validated MAE, so the search stays where the campaign has data.
 * pymoo NSGA-II, population 100, 200 generations, seed 1.
 * Aspen check (`data/pool/nsga2_aspen_check_261117.csv`): the 13 front designs were solved in Aspen Plus with the campaign
-  protocol and priced; all converged, and the incinerator-power front reaches +13.4 M$ (design 926).
+  protocol and priced; all converged, and the incinerator-power front reaches +12.1 M$.
 
 ## 5. One-at-a-time sensitivity (`src/ash_phswing/sensitivity.py`, `scripts/run_sensitivity.py`)
 
-* **Uniform +-20 %** (Main Fig. 5a): treatment fee (with the residue landfill rate), product prices, total capital (location
+* **Uniform +-20 %** (Main Fig. 6a): treatment fee (with the residue landfill rate), product prices, total capital (location
   factor), chlor-alkali $/t, power price, electrolysis energy, maintenance rate, labor rate, surplus HCl price, host steam price,
   each at 0.8x and 1.2x of its base value, one at a time.
-* **Sourced ranges** (ranges of SI Table S25): both ends of each documented range, per region; a bar whose base sits at one end of its range
+* **Sourced ranges** (ranges of SI Table S29): both ends of each documented range, per region; a bar whose base sits at one end of its range
   is one-sided. The AACE Class 4 band (-20 / +30 % on the TDC) is reported as uncertainty, not as a lever; the discount rate is
   not varied.
 
@@ -196,6 +195,6 @@ the regional location factor; `plp` / `plt` are the host steam prices ($/GJ); `h
 | JPK | plt | 0 | 2.08333 | 4.20772 |
 | JPK | hcl | 96.4 | 150 | 150 |
 
-Results (not reported in the article; ranges of SI Table S25): EU median -61.2 M$ (5-95 % -169.0 to +28.3), P(NPV > 0) 14.7 %; Japan median -86.6, 6.5 %;
-Korea median -237.1, 0 %; US median -291.7 (-374.4 to -221.1), 0 %. The draws reach the higher cost values of the ranges, so the medians lie below the
+Results (not reported in the article; ranges of SI Table S29): EU median -62.5 M$ (5-95 % -170.4 to +27.0), P(NPV > 0) 14.3 %; Japan median -87.9, 6.2 %;
+Korea median -238.2, 0 %; US median -292.7 (-375.5 to -222.0), 0 %. The draws reach the higher cost values of the ranges, so the medians lie below the
 base cases, which sit at the favourable ends of several ranges.

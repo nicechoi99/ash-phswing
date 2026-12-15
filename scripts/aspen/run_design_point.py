@@ -82,7 +82,7 @@ def solve(template, out, feed, feed_name, ph3, hcl_wt, log):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--template', default=os.path.join(ROOT, 'data', 'aspen', 'model', '261026_AshpHSwing5M-NaOH5N_MVR-Converged.bkp'))
+    ap.add_argument('--template', default=os.path.join(ROOT, 'data', 'aspen', 'model', '261209_AshpHSwing5M_CaOHion.bkp'))
     ap.add_argument('--feeds', default=os.path.join(ROOT, 'data', 'aspen', 'feeds.json'))
     ap.add_argument('--feed', default='COMP')
     ap.add_argument('--ph3', type=float, nargs='+', default=[13.0])

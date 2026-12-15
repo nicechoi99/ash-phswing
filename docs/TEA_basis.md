@@ -82,7 +82,7 @@ but not site, service, allocation or contingency (it is a TDC-level value). The 
 
 TDC = [TBM + site 10 % + service 5 % + allocated (5 % TBM + utility-plant allocation)] x 1.18 (contingency 15 % + fee 3 %)
 + chlor-alkali, times the location factor; TCI = TDC + land 2 % + start-up 10 % + working capital.
-Design point: TDC $227.5 M (chlor-alkali 140.4, MVR share 60.0, rest 27.2), TCI $270.8 M.
+Design point: TDC $227.6 M (chlor-alkali 140.5, MVR share 60.0, rest 27.2), TCI $271.0 M.
 The AACE 18R-97 Class 4 band (-20 / +30 %) is applied to the location factor as uncertainty only (sensitivity), never as a lever.
 
 ## 4. Operating cost and revenue (`opex.estimate`, `cashflow`)
@@ -108,7 +108,7 @@ The AACE 18R-97 Class 4 band (-20 / +30 %) is applied to the location factor as 
   administration 2 %, incentives 1.25 %).
 * Revenue: Ca(OH)2 $218/t (57.8 kt/yr), PCC $225/t (45.4 kt/yr), surplus HCl $150/t as 30 wt% (75.4 kt/yr, after brine acidification),
   treatment fee on all ash received; surplus NaOH, Mg(OH)2 cake, zinc and CO2 credits are not priced.
-  EU: $120.2 M/yr against an annual cost of $115.2 M/yr (OPEX $85.3 M + annualized CAPEX $29.9 M).
+  EU: $120.1 M/yr against an annual cost of $115.3 M/yr (OPEX $85.4 M + annualized CAPEX $29.9 M).
 
 ## 5. Discounted cash flow (`cashflow`, `tea.summary`)
 
@@ -136,9 +136,9 @@ Every region keeps the co-located plant and host power at $0.05/kWh; the grid pr
 | JPK | Japan, typical off-site disposal fee | 334.29 | 50,000 JPY/t | 18.1 | 1.15 | 0.05 | 0.0913 | fee `moe_jp_ertdf`; wage `mhlw2021`; grid `jepx2024` |
 | JPK65 | Japan, fee agreed in Chiba Prefecture | 434.58 | 65,000 JPY/t | 18.1 | 1.15 | 0.05 | 0.0913 | fee `moe_jp_ertdf`; wage `mhlw2021`; grid `jepx2024` |
 
-Results (`scripts/run_regions.py`): NPV EU +9.1, US -253.3, Korea -150.2, Japan -21.2 (50,000 JPY/t) and +61.4 M$
-(65,000 JPY/t, Chiba Prefecture); break-even fee $348/t in Europe and the United States (0.97 and 8.7 times their fees),
-$330/t in Korea (2.2 times) and $360/t in Japan (1.08 times the 50,000 JPY/t fee).
+Results (`scripts/run_regions.py`): NPV EU +7.7, US -254.3, Korea -151.3, Japan -22.5 (50,000 JPY/t) and +60.0 M$
+(65,000 JPY/t, Chiba Prefecture); break-even fee $349/t in Europe and the United States (0.97 and 8.7 times their fees),
+$332/t in Korea (2.2 times) and $362/t in Japan (1.08 times the 50,000 JPY/t fee).
 
 ## 7. All TEA parameters (`data/parameters/tea_parameters.csv`)
 

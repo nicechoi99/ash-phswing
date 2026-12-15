@@ -41,14 +41,14 @@ themselves; `pip install -e .` is optional. The Aspen Plus drivers in `scripts/a
 | command | reproduces | article item |
 |---|---|---|
 | `python -m pytest tests` | 20 checks against the published values (about 5 min) | all items below |
-| `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, GWP | Section 2.3, Fig. 4b-f, SI Tables S20, S21 and S30 |
-| `python scripts/run_regions.py` | Europe, United States, Korea and Japan (50,000 and 65,000 JPY/t) | SI Table S23, SI Fig. S11 |
-| `python scripts/run_ph3_ladder.py` | Stage III pH 12.2-14.0 and the choice of the design pH | Section 2.4, SI Fig. S16 |
-| `python scripts/run_sensitivity.py` | uniform +-20 % and sourced-range tornados (the uniform one also returns a total-capital bar, which Fig. 5a replaces with the Class 4 accuracy band of Section 2.4) | Fig. 5a, SI Table S25 |
-| `python scripts/run_montecarlo.py` | 3,000 triangular draws per region on the sourced ranges | code availability only (ranges of SI Table S25) |
-| `python scripts/run_surrogate_shap.py` | Gaussian-process surrogate of the 963 calibrated-dose designs: five-fold CV, learning curve, SHAP, elasticities | Fig. 5b, SI Section S15, SI Fig. S18 |
-| `python scripts/run_nsga2.py` | NSGA-II fronts of EU NPV against net GWP on the surrogate, inside its trust region; Aspen re-solve of the 13 front designs | Fig. 6d, SI Section S15 |
-| `python scripts/price_pool.py` | re-prices the 347 converged runs among the 348 saved solutions of the first campaign into its 335-run pool | SI Section S15 |
+| `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, GWP | Section 2.3, Fig. 4b-f, SI Tables S17, S19 and S20 |
+| `python scripts/run_regions.py` | Europe, United States, Korea and Japan (50,000 and 65,000 JPY/t) | SI Table S27, SI Fig. S14 |
+| `python scripts/run_ph3_ladder.py` | Stage III pH 12.2-14.0 and the choice of the design pH | Fig. 3b, SI Fig. S11 |
+| `python scripts/run_sensitivity.py` | uniform +-20 % and sourced-range tornados (the uniform one also returns a total-capital bar, which Fig. 6a replaces with the Class 4 accuracy band of Section 2.5) | Fig. 6a, SI Table S29 |
+| `python scripts/run_montecarlo.py` | 3,000 triangular draws per region on the sourced ranges | code availability only (ranges of SI Table S29) |
+| `python scripts/run_surrogate_shap.py` | Gaussian-process surrogate of the 955 calibrated-dose designs: five-fold CV, learning curve, SHAP, elasticities | Fig. 6b, SI Section S14, SI Fig. S18 |
+| `python scripts/run_nsga2.py` | NSGA-II fronts of EU NPV against net GWP on the surrogate, inside its trust region; Aspen re-solve of the 13 front designs | Fig. 5d, SI Section S14 |
+| `python scripts/price_pool.py` | re-prices the 347 converged runs among the 348 saved solutions of the first campaign into its 332-run pool | SI Section S14 |
 
 Run the commands from the repository root (`python -X utf8 ...` on Windows consoles). Each script prints its results next to
 the published values and writes JSON and CSV files to `results/`.
@@ -59,39 +59,39 @@ Produced by the commands above with the pinned versions; every value agrees with
 
 | quantity | value |
 |---|---|
-| EU NPV over 20 years, credited tax / without the tax credit (M$) | +9.1 / +8.2 |
-| TCI / TDC (M$) | 270.8 / 227.5 |
-| cash OPEX / annualized CAPEX / annual cost (M$/yr) | 85.3 / 29.9 / 115.2 |
-| revenue (M$/yr): total / treatment fee / surplus HCl / Ca(OH)2 / CaCO3 | 120.2 / 86.0 / 11.3 / 12.6 / 10.2 |
-| calcium products Ca(OH)2 + CaCO3 (kt/yr) | 57.8 + 45.4 = 103.2 |
-| levelized cost / net levelized cost ($/t) | 1,116 / 173 |
-| common price of both products at NPV = 0 / break-even treatment fee, Europe ($/t) | 206 / 348 |
-| electricity (GWh/yr) / chlorine capacity (kt/yr) | 328 / 114.7 |
-| NPV United States / Korea / Japan 50,000 JPY/t / Japan 65,000 JPY/t (M$) | -253.3 / -150.2 / -21.2 / +61.4 |
-| net GWP, incinerator power / EU renewable PPA (kg CO2-eq/t ash) | -446 / -390 |
-| product footprint, incinerator power / EU renewable PPA (kg CO2-eq/kg) | 0.028 / 0.159 |
-| EU NPV at Stage III pH 12.5 / 13.0 / 13.2 / 13.4 / 14.0 (M$) | -42.9 / +9.1 / +9.2 / +4.8 / -54.6 |
-| Monte Carlo, 3,000 draws: EU median (5-95 %) / P(NPV > 0) | -61.2 M$ (-169.0 to +28.3) / 14.7 % |
-| Monte Carlo median and P(NPV > 0): Japan 50,000 JPY/t / Korea / United States | -86.6 (6.5 %) / -237.1 (0 %) / -291.7 (0 %) |
-| calibrated-dose pool: designs / designs with positive EU NPV / best EU NPV (M$) | 963 / 30 / +12.2 |
-| Gaussian-process surrogate, five-fold CV MAE: EU NPV / net GWP / levelized cost (sigma) | 0.008 ($0.6 M) / 0.006 / 0.008 |
-| learning curve, levelized cost, hold-out MAE (sigma) | 0.022 -> 0.008 ($2 per t) |
-| mean abs. SHAP on EU NPV: Stage III NaOH ratio / HCl concentration (M$); operating share | 41.4 / 36.7; 97 % |
-| NSGA-II front, incinerator power: NPV (M$) / net GWP (kg CO2-eq/t ash) | +1.5 to +13.4 / -452.0 to -449.1 |
-| Aspen re-solve of the 13 NSGA-II front designs: converged / best EU NPV, incinerator power (M$) | 13 of 13 / +13.4 |
-| re-pricing the 347 converged solutions: largest relative difference from the pool table | 1.6e-13 |
+| EU NPV over 20 years, credited tax / without the tax credit (M$) | +7.7 / +6.9 |
+| TCI / TDC (M$) | 271.0 / 227.6 |
+| cash OPEX / annualized CAPEX / annual cost (M$/yr) | 85.4 / 29.9 / 115.3 |
+| revenue (M$/yr): total / treatment fee / surplus HCl / Ca(OH)2 / CaCO3 | 120.1 / 86.0 / 11.3 / 12.6 / 10.2 |
+| calcium products Ca(OH)2 + CaCO3 (kt/yr) | 57.7 + 45.4 = 103.1 |
+| levelized cost / net levelized cost ($/t) | 1,118 / 175 |
+| common price of both products at NPV = 0 / break-even treatment fee, Europe ($/t) | 208 / 349 |
+| electricity (GWh/yr) / chlorine capacity (kt/yr) | 328 / 114.8 |
+| NPV United States / Korea / Japan 50,000 JPY/t / Japan 65,000 JPY/t (M$) | -254.3 / -151.3 / -22.5 / +60.0 |
+| net GWP, incinerator power / EU renewable PPA (kg CO2-eq/t ash) | -445 / -389 |
+| product footprint, incinerator power / EU renewable PPA (kg CO2-eq/kg) | 0.029 / 0.160 |
+| EU NPV at Stage III pH 12.5 / 13.0 / 13.2 / 13.4 / 14.0 (M$) | -45.3 / +7.7 / +8.3 / +4.4 / -55.1 |
+| Monte Carlo, 3,000 draws: EU median (5-95 %) / P(NPV > 0) | -62.5 M$ (-170.4 to +27.0) / 14.3 % |
+| Monte Carlo median and P(NPV > 0): Japan 50,000 JPY/t / Korea / United States | -87.9 (6.2 %) / -238.2 (0 %) / -292.7 (0 %) |
+| calibrated-dose pool: designs / designs with positive EU NPV / best EU NPV (M$) | 955 / 16 / +11.0 |
+| Gaussian-process surrogate, five-fold CV MAE: EU NPV / net GWP / levelized cost (sigma) | 0.009 ($0.7 M) / 0.008 / 0.007 |
+| learning curve, levelized cost, hold-out MAE (sigma) | 0.056 -> 0.016 ($5 per t) |
+| mean abs. SHAP on EU NPV: Stage III NaOH ratio / HCl concentration (M$); operating share | 42.6 / 37.4; 96 % |
+| NSGA-II front, incinerator power: NPV (M$) / net GWP (kg CO2-eq/t ash) | -1.2 to +12.1 / -451.8 to -448.4 |
+| Aspen re-solve of the 13 NSGA-II front designs: converged / best EU NPV, incinerator power (M$) | 13 of 13 / +12.1 |
+| re-pricing the 347 converged solutions: largest relative difference from the pool table | 1.8e-13 |
 
 ## Data
 
 - `data/aspen/design_COMP_p130.json`: saved Aspen Plus solution of the design point (streams and blocks of Stages I-III,
   exported with `ash_phswing.flowsheet.export_pickle`); `data/aspen/ladder/`: the Stage III pH ladder;
   `data/aspen/feeds.json`: feed compositions and acid doses.
-- `data/aspen/model/261106_AshpHSwing5M-NaOH5N_Run2Feed_MVR-HClAbsorber-StageVBatch-PaperTags.bkp`: the full design-point
-  flowsheet with the block and stream names of the article (SI Fig. S5, SI Table S15).
-  `data/aspen/model/261026_AshpHSwing5M-NaOH5N_MVR-Converged.bkp`: the template that the drivers in `scripts/aspen/` open.
+- `data/aspen/model/261209_AshpHSwing5M_CaOHion_Full.bkp`: the full design-point flowsheet with the block and stream
+  names of the article (SI Fig. S5, SI Table S15), CaOH+ ion pair in the electrolyte chemistry.
+  `data/aspen/model/261209_AshpHSwing5M_CaOHion.bkp`: the template that the drivers in `scripts/aspen/` open.
 - `data/pool/aspen_pool_261026n5.zip`: the 348 saved campaign solutions (347 meet the convergence gate) and the 350-run log;
-  `data/pool/pool_261026n5.csv`: the 335 retained designs priced on the European and US cases.
-- `data/pool/pool_261116cal.csv`: the 963 calibrated-dose designs (Stage I dose at or below 0.7396) behind the surrogate,
+  `data/pool/pool_261026n5.csv`: the 332 retained designs priced on the European and US cases.
+- `data/pool/pool_261116cal.csv`: the 955 calibrated-dose designs (Stage I dose at or below 0.7396) behind the surrogate,
   SHAP and NSGA-II results, with `pool_261116cal_summary.json`; `data/pool/nsga2_aspen_check_261117.csv`: the Aspen re-solve
   of the 13 NSGA-II front designs. The saved Aspen solutions of the second campaign are not included (about 1 GB); the
   priced table is.
@@ -118,6 +118,12 @@ bisection on the NaOH feed outside the flowsheet; Stage I is pinned at the calib
 
 ## Changes
 
+- 1.0.3 (2026-12-15): every result follows the article on its final basis. The electrolyte chemistry of the Aspen Plus
+  model carries the CaOH+ ion pair; the design point, the Stage III pH ladder, both campaigns and the calibrated-dose pool
+  (955 designs) were re-solved on it, and the reference values, tests and documentation were updated (EU NPV +7.7 M$).
+  `pool_pricing.price` counts the CaOH+ calcium entering Stage III when it re-prices a saved solution.
+  The Aspen Plus files are the 2026-12-09 flowsheets. Supplementary cross-references renumbered to the published
+  Supporting Information.
 - 1.0.2 (2026-12-02): the surrogate analyses follow the article. One Gaussian process replaces the XGBoost and random-forest
   surrogates; the analyses use the 963 calibrated-dose designs (`data/pool/pool_261116cal.csv`); SHAP is permutation SHAP;
   NSGA-II runs on the sampled campaign variables inside a trust region of the Gaussian process, with the Aspen re-solve of

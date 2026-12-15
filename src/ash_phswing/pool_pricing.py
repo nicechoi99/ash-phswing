@@ -17,6 +17,16 @@ COLUMNS = ['id', 'M', 'converged', 'ph1_ach', 'ph2_ach', 'ph3_ach', 'LC', 'MSP_E
            'naoh2_pure_per_ca', 'naoh2_kg_hr', 'ca_in_3mix_kg_hr', 'rec3_pct', 'dose_mol_kg']
 
 
+_MW_CA = {'CA++': 40.078, 'CA(OH)2': 74.093, 'CACO3': 100.087, 'CASO4': 136.14, 'CASO4(S)': 136.14, 'CACL2(S)': 110.98,
+          'CACL2': 110.98, 'CAO': 56.077, 'CAOH+': 57.085}
+
+
+def _ca_kg_hr(sc, s):
+    """Calcium (kg/h) of stream s, CaOH+ ion pair included (the campaign workers' meta counts were taken without it)."""
+    return sum((d.get('mass_flow') or {}).get(c, 0.0) * 40.078 / mw for d in (sc.get(s) or {}).values()
+               for c, mw in _MW_CA.items() if (d.get('mass_flow') or {}).get(c))
+
+
 def price(pd_, meta, eu=None, us=None):
     eu = tea.base_case('EU') if eu is None else eu
     us = tea.base_case('US') if us is None else us
@@ -28,6 +38,10 @@ def price(pd_, meta, eu=None, us=None):
     g = lca.ledger(inv, F['EF_GRID_NL'], F['EF_GRID_NL'], 'lost', F)
     pr, el = e['ProductRevenue'], e['Electrolysis']
     mode = 'need-only + purge' if e['_prep']['regen'] == 'need' else 'full regeneration, no purge (salt deficit)'
+    sc = pd_['StreamCompositions']
+    ca3, prod, filt = (_ca_kg_hr(sc, x) for x in ('3MIX', 'CAOH2', '3OUT3'))
+    scale = meta['ca_in_3mix_kg_hr'] / ca3 if ca3 > 0 and meta.get('ca_in_3mix_kg_hr') else None
+    ratio = lambda k: meta.get(k) * scale if scale is not None and meta.get(k) is not None else meta.get(k)
     return dict(id=meta['id'], M=meta['M'], converged=1, ph1_ach=meta.get('ph1_ach'), ph2_ach=meta.get('ph2_ach'),
                 ph3_ach=meta.get('ph3_ach'), LC=e['LC'], MSP_EU=e['MSP'], MSP_US=u['MSP'], NPV_EU=e['NPV'], NPV_US=u['NPV'],
                 TCI=e['TCI'], annual=e['annual'], cash_opex=e['cash_opex'], revenue=e['revenue'], AP_kt=e['AP_kt'],
@@ -40,8 +54,8 @@ def price(pd_, meta, eu=None, us=None):
                 GWP_grid_t_ash=g['net_per_t_ash'], HCl_wt_frac=meta['HCl_wt'], dose_rel=meta['dose_rel'], r_star=meta['r_star'],
                 pH_STG2=meta['pH2'], pH_STG3=meta['pH3'], T_B1=meta['T1'], T_B13=meta['T2'], T_B14=meta['T3'],
                 ASH_CACO3_mult=meta['CACO3'], ASH_CAOH2_mult=meta['CAOH2'], ASH_SIO2_mult=meta['SIO2'], ASH_MGO_mult=meta['MGO'],
-                naoh2_per_ca=meta.get('naoh2_per_ca'), naoh2_pure_per_ca=meta.get('naoh2_pure_per_ca'), naoh2_kg_hr=meta.get('naoh2'),
-                ca_in_3mix_kg_hr=meta.get('ca_in_3mix_kg_hr'), rec3_pct=meta.get('rec3_pct'), dose_mol_kg=meta.get('dose_mol_kg'))
+                naoh2_per_ca=ratio('naoh2_per_ca'), naoh2_pure_per_ca=ratio('naoh2_pure_per_ca'), naoh2_kg_hr=meta.get('naoh2'),
+                ca_in_3mix_kg_hr=ca3, rec3_pct=100 * prod / (prod + filt) if prod + filt > 0 else None, dose_mol_kg=meta.get('dose_mol_kg'))
 
 
 def build_pool(rows):

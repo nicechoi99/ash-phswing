@@ -222,7 +222,7 @@ def estimate(pd_, C, T, prep):
 
     # ---------------- softening of the cell-feed brine: soda ash, sludge landfilled at the fee
     mfx = comps.get('3OUT3', {}).get('MIXED', {}).get('mass_flow', {})
-    ca_kmol = (mfx.get('CA++', 0) or 0) / 40.078 * (1.0 - prep['purge_frac'])
+    ca_kmol = ((mfx.get('CA++', 0) or 0) / 40.078 + (mfx.get('CAOH+', 0) or 0) / 57.085) * (1.0 - prep['purge_frac'])   # CaOH+ ion pair counted
     mg_kmol = (mfx.get('MG++', 0) or 0) / 24.305 * (1.0 - prep['purge_frac'])
     sa_kg = (ca_kmol + mg_kmol) * 105.988 * T['softening.soda_ash_excess']
     sludge_kg = ca_kmol * 100.087 + mg_kmol * 84.314
@@ -284,7 +284,7 @@ def brine_acid(pd_, C):
     mf = pd_['StreamCompositions']['3OUT3']['MIXED']['mass_flow']
     cl_comp = float(mf.get('CL-', 0.0))
     scale = float(el.get('brine_Cl_kg_hr', cl_comp)) / cl_comp if cl_comp > 0 else 1.0
-    oh_kmol = float(mf.get('OH-', 0.0)) / MW_OH * scale
+    oh_kmol = (float(mf.get('OH-', 0.0)) / MW_OH + float(mf.get('CAOH+', 0.0)) / 57.085) * scale   # CaOH+ carries one OH-
     acid = oh_kmol * MW_HCL
     s = float(el.get('HCl_surplus_pure_kg_hr', 0.0))
     hs = pd_['ProductRevenue'].get('HCL_surplus')

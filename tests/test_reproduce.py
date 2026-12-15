@@ -22,23 +22,23 @@ def eu():
 
 def test_eu_base_case_printed_precision(eu):
     case, q, rep = eu
-    assert round(rep['NPV'], 1) == 9.1
-    assert round(rep['CAPEX']['TCI'], 1) == 270.8
-    assert round(rep['MSP'], 3) == 0.173                         # net levelized cost ($/kg)
-    assert round(rep['LC'], 3) == 1.116                          # levelized cost ($/kg)
-    assert round(rep['revenue']['total'], 1) == 120.2
-    assert round(rep['annual_cost'], 1) == 115.2
+    assert round(rep['NPV'], 1) == 7.7
+    assert round(rep['CAPEX']['TCI'], 1) == 271.0
+    assert round(rep['MSP'], 3) == 0.175                         # net levelized cost ($/kg)
+    assert round(rep['LC'], 3) == 1.118                          # levelized cost ($/kg)
+    assert round(rep['revenue']['total'], 1) == 120.1
+    assert round(rep['annual_cost'], 1) == 115.3
     assert round(rep['revenue']['items']['ASH_gate_fee'], 1) == 86.0
-    assert round(rep['products']['total_kt'], 1) == 103.2
-    assert round(rep['products']['CaOH2_kt'], 1) == 57.8
+    assert round(rep['products']['total_kt'], 1) == 103.1
+    assert round(rep['products']['CaOH2_kt'], 1) == 57.7
     assert round(rep['products']['PCC_kt'], 1) == 45.4
 
 
 def test_eu_breakevens(eu):
     case, q, rep = eu
     be = tea.breakevens(case)
-    assert round(be['uniform_product_price_usd_t']) == 206      # common product price at NPV = 0 ($/t)
-    assert round(be['fee_usd_t']) == 348                         # break-even treatment fee ($/t)
+    assert round(be['uniform_product_price_usd_t']) == 208      # common product price at NPV = 0 ($/t)
+    assert round(be['fee_usd_t']) == 349                         # break-even treatment fee ($/t)
 
 
 def test_eu_full_precision(eu):
@@ -57,7 +57,7 @@ def test_eu_full_precision(eu):
         assert abs(be[k] - r['breakeven'][k]) < 1e-6, k
 
 
-@pytest.mark.parametrize('region,printed', [('US', -253.3), ('KR', -150.2), ('JPK', -21.2), ('JPK65', 61.4)])
+@pytest.mark.parametrize('region,printed', [('US', -254.3), ('KR', -151.3), ('JPK', -22.5), ('JPK65', 60.0)])
 def test_regions(region, printed):
     q = tea.evaluate(tea.base_case(region))
     assert round(q['NPV'], 1) == printed
@@ -69,10 +69,10 @@ def test_lca(eu):
     case, q, rep = eu
     L = lca.assess(q)
     cs = {c['label']: c for c in L['cases']}
-    assert round(L['base']['net_per_t_ash']) == -446            # system expansion, incinerator power
-    assert round(cs['EU renewable PPA']['net_per_t_ash']) == -390
-    assert round(L['base']['footprint_per_kg'], 3) == 0.028      # product footprint, no credit
-    assert round(cs['EU renewable PPA']['footprint_per_kg'], 3) == 0.159
+    assert round(L['base']['net_per_t_ash']) == -445            # system expansion, incinerator power
+    assert round(cs['EU renewable PPA']['net_per_t_ash']) == -389
+    assert round(L['base']['footprint_per_kg'], 3) == 0.029      # product footprint, no credit
+    assert round(cs['EU renewable PPA']['footprint_per_kg'], 3) == 0.160
     for c in REF['lca']['cases']:
         m = cs[c['label']]
         for k in ('net_per_t_ash', 'footprint_per_kg', 'net_per_t_ash_gas_steam', 'net_per_t_ash_heat_cutoff'):
@@ -139,23 +139,23 @@ def test_pool_repricing_sample():
 
 
 def test_surrogate_shap():
-    """Gaussian-process surrogate of the 963 calibrated-dose designs: CV error and SHAP ranking of the article (Fig. 5b)."""
+    """Gaussian-process surrogate of the 955 calibrated-dose designs: CV error and SHAP ranking of the article (Fig. 5b)."""
     d = pool.load()
-    assert len(d) == 963
+    assert len(d) == 955
     ref = REF['pool']
     s = pool.shap_importance(d, 'NPV_EU')
     for k, v in s['mean_abs_shap'].items():
         assert abs(v - ref['shap_NPV_EU'][k]) < 1e-3 * max(1.0, abs(ref['shap_NPV_EU'][k])), k
-    assert round(s['operating_share_pct']) == 97
+    assert round(s['operating_share_pct']) == 96
     assert list(s['mean_abs_shap'])[:2] == ['naoh2_per_ca', 'HCl_wt_frac']
-    assert round(s['mean_abs_shap']['naoh2_per_ca'], 1) == 41.4 and round(s['mean_abs_shap']['HCl_wt_frac'], 1) == 36.7
+    assert round(s['mean_abs_shap']['naoh2_per_ca'], 1) == 42.6 and round(s['mean_abs_shap']['HCl_wt_frac'], 1) == 37.4
     assert abs(s['cv_mae_sigma'] - ref['cv_mae_sigma']['NPV_EU']) < 1e-6
-    assert round(s['cv_mae_sigma'] * s['target_std'], 1) == 0.6                      # $0.6 million
+    assert round(s['cv_mae_sigma'] * s['target_std'], 1) == 0.7                      # $0.7 million
 
 
 def test_pool_summary():
     """Retained runs per molarity and the per-molarity medians of both pool summaries."""
-    for name, cal, n in (('pool_261026n5_summary.json', False, 335), ('pool_261116cal_summary.json', True, 963)):
+    for name, cal, n in (('pool_261026n5_summary.json', False, 332), ('pool_261116cal_summary.json', True, 955)):
         S = json.load(open(os.path.join(paths.POOL, name), encoding='utf-8'))
         d = pool.load(calibrated=cal)
         assert len(d) == S['n_retained'] == n
@@ -164,7 +164,7 @@ def test_pool_summary():
             for k, v in S['by_M'][str(m)].items():
                 assert abs(round(float(g[k].median()), 4) - v) < 1e-9, (name, m, k)
     d = pool.load()
-    assert int((d.NPV_EU > 0).sum()) == 30
+    assert int((d.NPV_EU > 0).sum()) == 16
 
 
 def test_montecarlo_summary():
@@ -175,12 +175,12 @@ def test_montecarlo_summary():
         for k in ('p5', 'p50', 'p95', 'mean', 'min', 'max', 'MSP_p50'):
             assert abs(r[k] - ref[k]) < 1e-6, (reg, k, r[k], ref[k])
         assert r['P_gt0'] == ref['P_gt0'], reg
-    assert round(res['EU']['p50'], 1) == -61.2 and round(100 * res['EU']['P_gt0'], 1) == 14.7
+    assert round(res['EU']['p50'], 1) == -62.5 and round(100 * res['EU']['P_gt0'], 1) == 14.3
 
 
 def test_nsga2_front():
     """NSGA-II on the Gaussian-process surrogate inside its trust region reproduces the published fronts, and the
-    incinerator-power front re-solved in Aspen Plus peaks at +13.4 M$ (Fig. 6d)."""
+    incinerator-power front re-solved in Aspen Plus peaks at +12.1 M$ (Fig. 6d)."""
     import pandas as pd
     from ash_phswing import params
     F = params.lca()
@@ -192,4 +192,4 @@ def test_nsga2_front():
             assert max(abs(a - b) for a, b in zip(s[k], ref[k])) < 1e-6, (key, k)
     v = pd.read_csv(os.path.join(paths.POOL, 'nsga2_aspen_check_261117.csv'))
     assert len(v) == 13 and int(v.converged.sum()) == 13
-    assert round(v[v.front == 'WtE'].NPV_EU.max(), 1) == 13.4
+    assert round(v[v.front == 'WtE'].NPV_EU.max(), 1) == 12.1

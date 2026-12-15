@@ -183,7 +183,7 @@ class Session:
 def ca_kg_hr(sc, sname):
     """Elemental Ca flow (kg/h, MIXED + CISOLID) of one stream from its component flows."""
     MW = {'CA++': 40.078, 'CA(OH)2': 74.093, 'CACO3': 100.087, 'CASO4': 136.14, 'CASO4(S)': 136.14, 'CACL2(S)': 110.98,
-          'CACL2': 110.98, 'CAO': 56.077}
+          'CACL2': 110.98, 'CAO': 56.077, 'CAOH+': 57.085}   # CaOH+ ion pair of the CaOH+ chemistry
     FCA = {k: 40.078 / v for k, v in MW.items()}
     tot = 0.0
     for sub, d in (sc.get(sname) or {}).items():
