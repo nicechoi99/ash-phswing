@@ -7,16 +7,15 @@ import numpy as np
 from scipy.stats import spearmanr
 
 import _common as C
-from ash_phswing import pool, params
+from ash_phswing import pool
 
 
 def main():
     d = pool.load()
     ref = C.reference()['pool']
-    F = params.lca()
     X = d[pool.FEAT].values
     cv = {}
-    for key, y in (('NPV_EU', d.NPV_EU.values), ('GWP_WtE', pool.gwp_at(d, 0.0, F['EF_SOLAR'], F['EF_GRID_NL'])), ('LC', d.LC.values)):
+    for key, y in (('NPV_EU', d.NPV_EU.values), ('GWP_WtE', d.GWP_host_t_ash.values), ('LC', d.LC.values)):
         s = pool.cv_mae_sigma(X, y)[0]
         cv[key] = dict(sigma=s, abs=s * float(y.std()), std=float(y.std()))
     tr = pool.training(d)

@@ -4,11 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 
-Code and data behind the techno-economic, life cycle and optimization results of
-
-> J. Choi, K. Jang, W. Hyun, K.B. Lee, C. Kim, U. Lee, *Circular pH-swing-based mineral carbonation process using municipal
-> solid waste incineration fly ash with integrated electrolytic reagent regeneration*, manuscript submitted to Chemical
-> Engineering Journal (2026).
+Code and data behind the techno-economic, life cycle and optimization results of the article *Circular pH-swing-based mineral
+carbonation process using municipal solid waste incineration fly ash with integrated electrolytic reagent regeneration*.
 
 ## Overview
 
@@ -19,10 +16,12 @@ Code and data behind the techno-economic, life cycle and optimization results of
   cells and burns the chlorine with the hydrogen to HCl, so the plant buys no HCl or NaOH. Stage V carbonates part of the
   Ca(OH)2 to CaCO3 with the CO2 released in Stage I.
 - Aspen Plus V14 (ELECNRTL, RGibbs stages) solves the flowsheet. This package prices the saved solutions (equipment sizing,
-  bare-module capital, operating cost, discounted cash flow), computes the global warming potential (ecoinvent 3.11 cut-off,
-  IPCC 2021 GWP100) and repeats the regional cases, the sensitivity analyses, the Monte Carlo and the surrogate, SHAP and
-  NSGA-II analyses of the design campaign.
-- Everything except the flowsheet solves runs from saved data, without Aspen Plus.
+  bare-module capital, operating cost, discounted cash flow), computes the annual material and energy inventory, and
+  repeats the regional cases, the sensitivity analyses, the Monte Carlo and the surrogate, SHAP and NSGA-II analyses of the
+  design campaign.
+- The global warming potential (IPCC 2021 GWP100) is given as results, in one table per power case and as recorded columns
+  of the design pool. It is not recomputed here.
+- Everything else except the flowsheet solves runs from saved data, without Aspen Plus.
 
 ## Installation
 
@@ -41,7 +40,7 @@ themselves; `pip install -e .` is optional. The Aspen Plus drivers in `scripts/a
 | command | reproduces | article item |
 |---|---|---|
 | `python -m pytest tests` | 21 checks against the published values (about 5 min) | all items below |
-| `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, GWP | Section 2.3, Fig. 4b-f, SI Tables S17, S19 and S20 |
+| `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, annual inventory; prints the published GWP table | Section 2.3, Fig. 4b-f, SI Tables S17, S19 and S20 |
 | `python scripts/run_regions.py` | Europe, United States, Korea and Japan (50,000 and 65,000 JPY/t) | SI Table S27, SI Fig. S14 |
 | `python scripts/run_ph3_ladder.py` | Stage III pH 12.2-14.0 and the choice of the design pH | Fig. 3b, SI Fig. S11 |
 | `python scripts/run_sensitivity.py` | one-at-a-time ±20% and sourced-range sensitivities, with the chlor-alkali allowance fixed | Fig. 6a, SI Table S29 |
@@ -99,8 +98,9 @@ Produced by the commands above with the pinned versions; every value agrees with
   SHAP and NSGA-II results, with `pool_261116cal_summary.json`; `data/pool/nsga2_aspen_check_261117.csv`: the Aspen re-solve
   of the 13 NSGA-II front designs. The saved Aspen solutions of the second campaign are not included (about 1 GB); the
   priced table is.
-- `data/parameters/`: every cost, region, sensitivity, Monte Carlo and emission-factor input with its source key;
+- `data/parameters/`: every cost, region, sensitivity and Monte Carlo input with its source key;
   sources are resolved in `data/parameters/sources.csv`.
+- `data/reference/lca_results.csv`: net GWP per t of ash and product footprint for six power cases, at published precision.
 - `data/reference/canon_261026n5_reference.json`: the published values that the tests and scripts compare against.
 - The tag `261026n5` in file names is the internal build label of this basis.
 
@@ -115,6 +115,7 @@ bisection on the NaOH feed outside the flowsheet; Stage I is pinned at the calib
 
 ## Not included
 
+- The background emission factors of the life cycle assessment. They come from a licensed database that the article names.
 - The scenario and siting tables of the Supporting Information (purchased reagents, BMED, hub with trucked ash, grant,
   non-hazardous residue route, peer cost conventions, carbon credit), which ran on separate scripts.
 - Figure scripts and the experimental data (ICP-OES, XRD, TGA); the experimental results are reported in the Supporting
@@ -122,6 +123,8 @@ bisection on the NaOH feed outside the flowsheet; Stage I is pinned at the calib
 
 ## Changes
 
+- Unreleased. The life cycle assessment is given as fixed results; the emission factors and the code that needs them were
+  removed. The cost, surrogate and NSGA-II results are unchanged.
 - Unreleased. The chlor-alkali estimate now retains the rectifier and explicitly allows
   for the omission of caustic concentration and chlorine liquefaction. The numerical results match
   v1.0.3. The archived version uses the earlier rectifier calculation. For custom parameter files,
@@ -146,9 +149,9 @@ bisection on the NaOH feed outside the flowsheet; Stage I is pinned at the calib
 
 ## License
 
-MIT for the code (see `LICENSE` and `NOTICE`). The emission factors in `data/parameters/lca_factors.csv` are aggregated
-GWP100 values extracted from ecoinvent 3.11; the ecoinvent datasets themselves are licensed and are not distributed here.
+MIT (see `LICENSE` and `NOTICE`).
 
 ## How to cite
 
-Please cite the article above and this archive (https://doi.org/10.5281/zenodo.24123111, which resolves to the latest version; the DOI of each version is listed on that page); `CITATION.cff` holds the archive DOI.
+Please cite this archive: https://doi.org/10.5281/zenodo.24123111. The DOI resolves to the latest version, and that page lists
+the DOI of each version. `CITATION.cff` holds the same record.

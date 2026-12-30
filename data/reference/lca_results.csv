@@ -1,0 +1,7 @@
+power_case,net_kg_co2e_per_t_ash,footprint_kg_co2e_per_kg,net_gas_steam_kg_co2e_per_t_ash,net_heat_cutoff_kg_co2e_per_t_ash
+Incinerator power (base),-445.4,0.029,-338.9,-445.4
+EU renewable PPA,-388.7,0.160,-284.0,-390.5
+France grid,-335.6,0.284,-232.5,-339.0
+Netherlands grid,183.8,1.493,270.6,164.1
+Germany grid,224.5,1.588,310.1,203.6
+Korean grid,536.0,2.313,611.8,505.3

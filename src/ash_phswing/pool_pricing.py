@@ -1,18 +1,17 @@
 """Price the Aspen solutions of the design campaign with the base-case cost model -> one pool row per solution.
 
-Each solution is priced on the EU and US base cases, and its GWP per t ash is evaluated for the EU renewable PPA and the
-Netherlands grid (columns GWP_solar_t_ash / GWP_grid_t_ash; fp_* are the product footprints).  A solution whose brine
+Each solution is priced on the EU and US base cases.  The GWP columns of the pool files (GWP_*_t_ash, fp_*) are recorded
+results and are not recomputed here.  A solution whose brine
 carries fewer cations than the reagent need is priced with full regeneration and no purge (regen_mode).  Pool filters:
 economic guard 0.2 < LC < 5 $/kg, then the top 1 % levelized cost and the bottom 1 % EU NPV are trimmed.
 """
 import pandas as pd
 
-from . import tea, lca, params
+from . import tea
 
 COLUMNS = ['id', 'M', 'converged', 'ph1_ach', 'ph2_ach', 'ph3_ach', 'LC', 'MSP_EU', 'MSP_US', 'NPV_EU', 'NPV_US', 'TCI', 'annual',
            'cash_opex', 'revenue', 'AP_kt', 'PCC_kg_hr', 'CAOH2_kg_hr', 'HCl_made_kg_hr', 'NaOH_made_kg_hr', 'HCl_need_kg_hr',
-           'NaOH_need_kg_hr', 'HCl_surplus_kg_hr', 'NaOH_surplus_kg_hr', 'elec_GWh_yr', 'evap_t_h', 'regen_mode', 'fp_solar',
-           'fp_grid', 'GWP_solar_t_ash', 'GWP_grid_t_ash', 'HCl_wt_frac', 'dose_rel', 'r_star', 'pH_STG2', 'pH_STG3', 'T_B1',
+           'NaOH_need_kg_hr', 'HCl_surplus_kg_hr', 'NaOH_surplus_kg_hr', 'elec_GWh_yr', 'evap_t_h', 'regen_mode', 'HCl_wt_frac', 'dose_rel', 'r_star', 'pH_STG2', 'pH_STG3', 'T_B1',
            'T_B13', 'T_B14', 'ASH_CACO3_mult', 'ASH_CAOH2_mult', 'ASH_SIO2_mult', 'ASH_MGO_mult', 'sample_id', 'naoh2_per_ca',
            'naoh2_pure_per_ca', 'naoh2_kg_hr', 'ca_in_3mix_kg_hr', 'rec3_pct', 'dose_mol_kg']
 
@@ -32,10 +31,6 @@ def price(pd_, meta, eu=None, us=None):
     us = tea.base_case('US') if us is None else us
     e = tea.evaluate(eu, pd_=pd_)
     u = tea.evaluate(us, pd_=pd_)
-    F = params.lca()
-    inv = lca.inventory(e)
-    s = lca.ledger(inv, F['EF_SOLAR'], F['EF_SOLAR'], 'lost', F)
-    g = lca.ledger(inv, F['EF_GRID_NL'], F['EF_GRID_NL'], 'lost', F)
     pr, el = e['ProductRevenue'], e['Electrolysis']
     mode = 'need-only + purge' if e['_prep']['regen'] == 'need' else 'full regeneration, no purge (salt deficit)'
     sc = pd_['StreamCompositions']
@@ -50,8 +45,7 @@ def price(pd_, meta, eu=None, us=None):
                 HCl_need_kg_hr=el.get('HCl_feed_pure_kg_hr'), NaOH_need_kg_hr=el.get('NaOH_feed_pure_kg_hr'),
                 HCl_surplus_kg_hr=el.get('HCl_surplus_pure_kg_hr', 0.0), NaOH_surplus_kg_hr=el.get('NaOH_surplus_pure_kg_hr', 0.0),
                 elec_GWh_yr=e['elec_GWh'], evap_t_h=e['BrineConcentration']['water_evaporated_kg_hr'] / 1e3, regen_mode=mode,
-                fp_solar=s['footprint_per_kg'], fp_grid=g['footprint_per_kg'], GWP_solar_t_ash=s['net_per_t_ash'],
-                GWP_grid_t_ash=g['net_per_t_ash'], HCl_wt_frac=meta['HCl_wt'], dose_rel=meta['dose_rel'], r_star=meta['r_star'],
+                HCl_wt_frac=meta['HCl_wt'], dose_rel=meta['dose_rel'], r_star=meta['r_star'],
                 pH_STG2=meta['pH2'], pH_STG3=meta['pH3'], T_B1=meta['T1'], T_B13=meta['T2'], T_B14=meta['T3'],
                 ASH_CACO3_mult=meta['CACO3'], ASH_CAOH2_mult=meta['CAOH2'], ASH_SIO2_mult=meta['SIO2'], ASH_MGO_mult=meta['MGO'],
                 naoh2_per_ca=ratio('naoh2_per_ca'), naoh2_pure_per_ca=ratio('naoh2_pure_per_ca'), naoh2_kg_hr=meta.get('naoh2'),

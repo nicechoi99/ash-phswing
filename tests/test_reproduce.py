@@ -90,19 +90,17 @@ def test_regions(region, printed):
 
 
 def test_lca(eu):
+    """The annual inventory follows the cost model; the published GWP results are a fixed table."""
     case, q, rep = eu
-    L = lca.assess(q)
-    cs = {c['label']: c for c in L['cases']}
-    assert round(L['base']['net_per_t_ash']) == -445            # system expansion, incinerator power
-    assert round(cs['EU renewable PPA']['net_per_t_ash']) == -389
-    assert round(L['base']['footprint_per_kg'], 3) == 0.029      # product footprint, no credit
-    assert round(cs['EU renewable PPA']['footprint_per_kg'], 3) == 0.160
-    for c in REF['lca']['cases']:
-        m = cs[c['label']]
-        for k in ('net_per_t_ash', 'footprint_per_kg', 'net_per_t_ash_gas_steam', 'net_per_t_ash_heat_cutoff'):
-            assert abs(m[k] - c[k]) < 1e-6, (c['label'], k)
-    for k, v in REF['lca']['base'].items():
-        assert abs(L['base'][k] - v) < 1e-9, k
+    inv = lca.inventory(q)
+    assert round(inv['AP_kg'] / 1e6, 1) == 103.1 and round(inv['ash_in_kg'] / 1e6, 1) == 240.0
+    assert round((inv['kWh_cell'] + inv['kWh_proc']) / 1e6) == round(rep['electricity_GWh'])
+    assert inv['hcl_sol_kg'] == inv['naoh_sol_kg'] == 0          # no purchased reagent at the design point
+    L = lca.results()
+    host, ppa = L['Incinerator power (base)'], L['EU renewable PPA']
+    assert len(L) == 6
+    assert round(host['net_kg_co2e_per_t_ash']) == -445 and round(ppa['net_kg_co2e_per_t_ash']) == -389
+    assert round(host['footprint_kg_co2e_per_kg'], 3) == 0.029 and round(ppa['footprint_kg_co2e_per_kg'], 3) == 0.160
 
 
 def test_ph3_ladder_design_point():
@@ -154,7 +152,7 @@ def test_pool_repricing_sample():
         if key not in d.index or key[1] % 7:
             continue
         r = pool_pricing.price(pdd, meta)
-        for c in ('NPV_EU', 'NPV_US', 'LC', 'MSP_EU', 'TCI', 'GWP_solar_t_ash', 'GWP_grid_t_ash'):
+        for c in ('NPV_EU', 'NPV_US', 'LC', 'MSP_EU', 'TCI', 'annual', 'revenue'):
             assert abs(r[c] - d.loc[key, c]) < 1e-6 * max(1.0, abs(d.loc[key, c])), (key, c)
         n += 1
         if n >= 10:
@@ -206,9 +204,7 @@ def test_nsga2_front():
     """NSGA-II on the Gaussian-process surrogate inside its trust region reproduces the published fronts, and the
     incinerator-power front re-solved in Aspen Plus peaks at +12.1 M$ (Fig. 6d)."""
     import pandas as pd
-    from ash_phswing import params
-    F = params.lca()
-    r = pool.nsga2(pool.load(), F['EF_SOLAR'], F['EF_GRID_NL'])
+    r = pool.nsga2(pool.load())
     for key, ref in REF['pool']['nsga2'].items():
         s = r['summary'][key]
         assert s['n'] == ref['n'], key

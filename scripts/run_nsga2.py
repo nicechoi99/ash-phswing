@@ -8,14 +8,13 @@ import os
 import pandas as pd
 
 import _common as C
-from ash_phswing import pool, params, paths
+from ash_phswing import pool, paths
 
 
 def main():
-    F = params.lca()
     d = pool.load()
     ref = C.reference()['pool']['nsga2']
-    r = pool.nsga2(d, F['EF_SOLAR'], F['EF_GRID_NL'])
+    r = pool.nsga2(d)
     for key, s in r['summary'].items():
         p = ref[key]
         print('%s: front of %d, NPV %.1f..%.1f M$ (published %.1f..%.1f), GWP %.1f..%.1f kg/t ash (published %.1f..%.1f)'

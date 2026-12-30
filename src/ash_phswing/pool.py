@@ -31,7 +31,8 @@ def load(path=None, calibrated=True):
     """Retained campaign designs. Default (2026-11-17): the 963 designs dosed at or below the calibrated Stage I acid dose,
     the range the bench leach supports (data/pool/pool_261116cal.csv); calibrated=False returns the 335 designs of the
     first campaign, dosed up to 0.85 (used only to show where model and bench part)."""
-    d = pd.read_csv(path or (POOL_CSV_CAL if calibrated else POOL_CSV))
+    # exact parse: NSGA-II follows the last bit of its inputs
+    d = pd.read_csv(path or (POOL_CSV_CAL if calibrated else POOL_CSV), converters={'GWP_host_t_ash': float})
     return d[d.dose_rel <= DOSE_CAL + 1e-9].reset_index(drop=True) if calibrated else d
 
 
@@ -124,12 +125,6 @@ def shap_importance(d, target):
                 cv_mae_sigma=cv_mae_sigma(X, y)[0], target_std=float(y.std()))
 
 
-def gwp_at(d, ef, ef_ppa, ef_nl):
-    """Net GWP per t ash of every run at power factor ef (linear in ef between the pool's PPA and NL columns)."""
-    g_s, g_n = d['GWP_solar_t_ash'].values, d['GWP_grid_t_ash'].values
-    return g_s + (ef - ef_ppa) * (g_n - g_s) / (ef_nl - ef_ppa)
-
-
 SAMP = ["HCl_wt_frac", "ASH_CACO3_mult", "ASH_CAOH2_mult", "ASH_SIO2_mult", "ASH_MGO_mult", "dose_rel", "pH_STG2", "pH_STG3",
         "T_B1", "T_B13", "T_B14"]
 DV = ["HCl_wt_frac", "dose_rel", "pH_STG2", "pH_STG3", "T_B1", "T_B13", "T_B14"]
@@ -137,7 +132,7 @@ DV_LO = [0.1683 * 0.95, 0.65, 10.5, 12.5, 10.09, 10.09, 10.09]
 DV_HI = [0.1683 * 1.05, DOSE_CAL, 11.5, 13.0, 39.91, 39.91, 39.91]
 
 
-def nsga2(d, ef_ppa, ef_nl, cap=2.5, pop=100, n_gen=200, seed=1):
+def nsga2(d, cap=2.5, pop=100, n_gen=200, seed=1):
     """NSGA-II, max EU NPV against min net GWP per t ash, on incinerator power (EF 0, 'WtE') and on the Netherlands grid ('NL').
 
     The decision variables are those the campaign sampled independently (DV, 5 M HCl +-5 %, Stage I dose up to the calibrated
@@ -153,7 +148,7 @@ def nsga2(d, ef_ppa, ef_nl, cap=2.5, pop=100, n_gen=200, seed=1):
     dose = {c: surrogate(los, his).fit(XS, d[c].values) for c in ('naoh1_per_t', 'naoh2_per_ca')}
     X = d[FEAT].values.astype(float)
     lo, hi = X.min(0), X.max(0)
-    Y = {'NPV': d['NPV_EU'].values, 'WtE': gwp_at(d, 0.0, ef_ppa, ef_nl), 'NL': gwp_at(d, ef_nl, ef_ppa, ef_nl)}
+    Y = {'NPV': d['NPV_EU'].values, 'WtE': d['GWP_host_t_ash'].values, 'NL': d['GWP_grid_t_ash'].values}
     gp = {k: surrogate(lo, hi).fit(X, y) for k, y in Y.items()}
     cv = {k: cv_mae_sigma(X, y)[0] * float(y.std()) for k, y in Y.items()}
     XL, XU = np.array(DV_LO), np.array(DV_HI)

@@ -3,7 +3,7 @@
     python -X utf8 scripts/run_base_case.py [--region EU]
 
 Prints the key results next to the published values and writes results/base_case_<region>.json
-(report: CAPEX / OPEX / revenue items, cash-flow table, break-even conditions, LCA cases).
+(report: CAPEX / OPEX / revenue items, cash-flow table, break-even conditions, annual inventory).
 """
 import argparse
 
@@ -19,10 +19,7 @@ def main():
     q = tea.evaluate(case)
     rep = tea.report(q)
     be = tea.breakevens(case)
-    L = lca.assess(q)
     ref = C.reference()['regions'][a.region]
-    lref = C.reference()['lca']
-    cs = {c['label']: c for c in L['cases']}
     rows = [
         ('NPV, 20 yr (M$)', '%.1f' % rep['NPV'], '%.1f' % ref['NPV']),
         ('NPV without the tax credit (M$)', '%.1f' % rep['NPV_standalone'], '%.1f' % ref['NPV_standalone']),
@@ -44,20 +41,17 @@ def main():
         ('Break-even treatment fee ($/t)', '%.0f' % be['fee_usd_t'], '%.0f' % ref['breakeven']['fee_usd_t']),
         ('Electricity (GWh/yr) / Cl2 (kt/yr)', '%.0f / %.1f' % (rep['electricity_GWh'], rep['Cl2_kt']), '%.0f / %.1f' % (ref['electricity_GWh'], ref['Cl2_kt'])),
     ]
-    if a.region == 'EU':
-        ppa = cs['EU renewable PPA']
-        lp = {c['label']: c for c in lref['cases']}['EU renewable PPA']
-        rows += [('Net GWP, incinerator power (kg CO2-eq/t ash)', '%.0f' % L['base']['net_per_t_ash'], '%.0f' % lref['base']['net_per_t_ash']),
-                 ('Net GWP, EU PPA (kg CO2-eq/t ash)', '%.0f' % ppa['net_per_t_ash'], '%.0f' % lp['net_per_t_ash']),
-                 ('Footprint, incinerator power (kg CO2-eq/kg)', '%.3f' % L['base']['footprint_per_kg'], '%.3f' % lref['base']['footprint_per_kg']),
-                 ('Footprint, EU PPA (kg CO2-eq/kg)', '%.3f' % ppa['footprint_per_kg'], '%.3f' % lp['footprint_per_kg'])]
     print('Base case %s (%s): fee $%.1f/t, host power $%.3f/kWh' % (a.region, case.label, case.fee_usd_t, case.elec_usd_kwh))
     capex = rep['CAPEX']
     print('Chlor-alkali capital ($ per t Cl2/yr): %.2f gross - %.2f excluded = %.2f applied' % (
         capex['chlor_alkali_usd_per_t_cl2_gross'], capex['chlor_alkali_usd_per_t_cl2_excluded'],
         capex['chlor_alkali_usd_per_t_cl2_applied']))
     print(C.table([list(r) for r in rows], ['quantity', 'this code', 'published']))
-    out = dict(case=case.as_dict(), report=rep, breakeven=be, lca=L, comparison=[dict(quantity=r[0], model=r[1], published=r[2]) for r in rows])
+    if a.region == 'EU':
+        print('\nPublished life cycle results (kg CO2-eq; fixed table, data/reference/lca_results.csv)')
+        print(C.table([[k, '%.0f' % v['net_kg_co2e_per_t_ash'], '%.3f' % v['footprint_kg_co2e_per_kg']] for k, v in lca.results().items()],
+                      ['power case', 'net, per t ash', 'footprint, per kg']))
+    out = dict(case=case.as_dict(), report=rep, breakeven=be, inventory_per_yr=lca.inventory(q), comparison=[dict(quantity=r[0], model=r[1], published=r[2]) for r in rows])
     p = C.write_json('base_case_%s.json' % a.region, out)
     print('\nwritten', C.rel(p))
 

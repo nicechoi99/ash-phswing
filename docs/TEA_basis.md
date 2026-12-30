@@ -444,8 +444,6 @@ $332/t in Korea (2.2 times) and $362/t in Japan (1.08 times the 50,000 JPY/t fee
 | `moe_jp_ertdf` | Higuchi, S., Environment Research and Technology Development Fund final report 3K133007, Ministry of the Environment Japan, 2016, p.74: fly-ash off-site disposal 50,000 JPY/t; Chiba agreement 65,000 JPY/t | https://www.env.go.jp |
 | `mhlw2021` | Ministry of Health, Labour and Welfare (Japan), 2021 General Survey on Working Conditions, manufacturing ($18.1/h derived) (code comment) |  |
 | `jepx2024` | Japan Electric Power Exchange, spot market results FY2024, Tokyo area mean 13.66 JPY/kWh | https://www.jepx.jp |
-| `ecoinvent311` | ecoinvent Association, ecoinvent database v3.11, cut-off system model, IPCC 2021 GWP100 (authors' openLCA extract) | https://ecoinvent.org |
-| `ecoinvent312_change` | ecoinvent Association, Change Report v3.12, Section 5.9.1 (PCC value reported as underestimated) | https://support.ecoinvent.org |
 | `laveglia2022` | Laveglia, A. et al., Hydrated lime life-cycle assessment: current and future scenarios in four EU countries, J. Clean. Prod. 369 (2022) 133224 | https://doi.org/10.1016/j.jclepro.2022.133224 |
 | `nrel2021` | NREL, Life Cycle Greenhouse Gas Emissions from Electricity Generation: Update, NREL/FS-6A50-80580, 2021 | https://www.nrel.gov/docs/fy21osti/80580.pdf |
 | `nrel2024` | Smith, B.L. et al., An Updated Life Cycle Assessment of Utility-Scale Solar PV Systems Installed in the United States, NREL/TP-7A40-87372, 2024 |  |
@@ -453,5 +451,5 @@ $332/t in Korea (2.2 times) and $362/t in Japan (1.08 times the 50,000 JPY/t fee
 | `ipcc2006` | Gomez, D.R., Watterson, J.D. et al., Chapter 2: Stationary Combustion, 2006 IPCC Guidelines, Vol. 2 Energy |  |
 | `ipcc2021` | IPCC, Climate Change 2021: The Physical Science Basis (GWP100) | https://doi.org/10.1017/9781009157896 |
 | `iso14044` | ISO 14044:2006 Environmental management - Life cycle assessment - Requirements and guidelines, incl. Amd 1:2017 and Amd 2:2020 |  |
-| `doka2003` | Doka, G., Life Cycle Inventories of Waste Treatment Services, Part III: Landfills, ecoinvent report No. 13, 2003 | https://www.doka.ch/13_III_Landfills.pdf |
+| `doka2003` | Doka, G., Life Cycle Inventories of Waste Treatment Services, Part III: Landfills, 2003 | https://www.doka.ch/13_III_Landfills.pdf |
 | `energystar2025` | US EPA ENERGY STAR, Energy Efficiency and Cost-Saving Opportunities for the Chlor-Alkali Industry, January 2025 (HCl synthesis 98-99 %) | https://www.energystar.gov |

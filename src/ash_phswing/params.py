@@ -2,7 +2,6 @@
 
 tea_parameters.csv  key,value,unit,source,note      one row per cost / design / price parameter
 regions.csv         one row per regional case
-lca_factors.csv     key,value,unit,source,note      emission factors of the LCA
 sources.csv         key,citation,doi_or_url         bibliography for the 'source' columns
 """
 import csv
@@ -42,10 +41,6 @@ def rows(name):
 
 def tea():
     return dict(table('tea_parameters.csv'))
-
-
-def lca():
-    return dict(table('lca_factors.csv'))
 
 
 @lru_cache(maxsize=None)

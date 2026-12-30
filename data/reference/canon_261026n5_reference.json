@@ -288,65 +288,6 @@
    "fee_usd_t": 434.5791268302467
   }
  },
- "lca": {
-  "base": {
-   "net_per_t_ash": -445.36774256787254,
-   "footprint_per_kg": 0.02859297752998676,
-   "conventional_per_kg": 0.6958561798849942,
-   "neutral_ef_power": 0.3102368347457876,
-   "parity_ef_power": 0.19456167259312537
-  },
-  "cases": [
-   {
-    "label": "Incinerator power (all host) - base",
-    "ef_power": 0.0,
-    "net_per_t_ash": -445.36774256787254,
-    "footprint_per_kg": 0.02859297752998676,
-    "net_per_t_ash_gas_steam": -338.8632739166372,
-    "net_per_t_ash_heat_cutoff": -445.36774256787254
-   },
-   {
-    "label": "EU renewable PPA",
-    "ef_power": 0.04,
-    "net_per_t_ash": -388.71020199708363,
-    "footprint_per_kg": 0.16048140785259682,
-    "net_per_t_ash_gas_steam": -283.9784686057201,
-    "net_per_t_ash_heat_cutoff": -390.48293725695544
-   },
-   {
-    "label": "France grid",
-    "ef_power": 0.07752586955970169,
-    "net_per_t_ash": -335.55711507126045,
-    "footprint_per_kg": 0.2842121086705986,
-    "net_per_t_ash_gas_steam": -232.48846748304263,
-    "net_per_t_ash_heat_cutoff": -338.992936134278
-   },
-   {
-    "label": "Netherlands grid",
-    "ef_power": 0.4441844449318104,
-    "net_per_t_ash": 183.7922126730619,
-    "footprint_per_kg": 1.4931627079243943,
-    "net_per_t_ash_gas_steam": 270.6111456388675,
-    "net_per_t_ash_heat_cutoff": 164.10667698763214
-   },
-   {
-    "label": "Germany grid",
-    "ef_power": 0.4729561625295224,
-    "net_per_t_ash": 224.54558160015307,
-    "footprint_per_kg": 1.5880291247155855,
-    "net_per_t_ash_gas_steam": 310.08939860914523,
-    "net_per_t_ash_heat_cutoff": 203.58492995790985
-   },
-   {
-    "label": "Korean grid",
-    "ef_power": 0.6928723324459998,
-    "net_per_t_ash": 536.0433145805359,
-    "footprint_per_kg": 2.3131390860367005,
-    "net_per_t_ash_gas_steam": 611.8408028738559,
-    "net_per_t_ash_heat_cutoff": 505.3363342226205
-   }
-  ]
- },
  "monte_carlo": {
   "US": {
    "N": 3000,

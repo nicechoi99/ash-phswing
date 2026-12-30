@@ -1,8 +1,9 @@
 # Life-cycle (GWP100) basis
 
-Code: `src/ash_phswing/lca.py` (`inventory`, `ledger`, `assess`); factors: `data/parameters/lca_factors.csv`.
-Method: attributional inventory of the cost model's own flows, ecoinvent 3.11 cut-off factors (authors' openLCA extract),
-IPCC 2021 GWP100.
+Method: attributional inventory of the cost model's own flows, cut-off background data, IPCC 2021 GWP100.
+`src/ash_phswing/lca.py` computes the inventory (`inventory`) and reads the published results (`results`,
+`data/reference/lca_results.csv`). The background emission factors come from a licensed database that the article names. They
+are not part of this repository, so the results are a fixed table.
 
 ## 1. Two results (ISO 14044:2006/Amd 2:2020)
 
@@ -31,55 +32,29 @@ ash haul (co-located plant).
 | purge make-up water | 132.7 kt | purge make-up cost / $0.35 per m3 |
 | HCl and NaOH purchased | 0 | Electrolysis make-up |
 
-## 3. Power and heat cases (`lca.power_cases`)
+## 3. Power and heat cases
 
-* Base: incinerator power, cut-off attributional, EF 0; host heat burden-free consistently (lost-electricity EF 0).
-* EU renewable PPA 0.040 kg/kWh; France, Netherlands, Germany grids (ecoinvent medium voltage); Korean grid 0.693.
+* Base: incinerator power, attributional cut-off, power factor 0; the host heat then carries no burden either.
+* EU renewable PPA (0.040 kg CO2-eq/kWh), and the average grids of France, the Netherlands, Germany and Korea.
 * Host heat is burdened with the electricity the host does not export: (dryer MJ x Cv_LP + low-temperature MJ x Cv_LT) / 3.6
-  x EF of the power case. Sensitivities: heat cut-off (0) and natural-gas steam (EF_STEAM_MJ).
-* `assess` also returns the power EF at which the net balance is zero (neutral, heat burdened at the NL factor) and the EF at
-  which the product footprint equals the conventional route (parity).
+  x the factor of the power case, with Cv_LP = 0.202 and Cv_LT = 0.15. Sensitivities: burden-free heat, and natural-gas steam
+  in place of host heat.
 
-## 4. Results (`scripts/run_base_case.py`)
+## 4. Results (`data/reference/lca_results.csv`)
 
-| case | net (kg CO2-eq/t ash) | footprint (kg CO2-eq/kg) |
-|---|---|---|
-| incinerator power (base) | -445.4 | 0.0286 |
-| EU renewable PPA | -388.7 | 0.1605 |
-| France grid | -335.6 | 0.284 |
-| Netherlands grid | +183.8 | 1.493 |
-| Germany grid | +224.5 | 1.588 |
-| Korean grid | +536.0 | 2.313 |
-
-Neutral power EF 0.310 kg/kWh, parity EF 0.195 kg/kWh, conventional lime + PCC mix 0.696 kg/kg (SI Section S12).
-Base-case ledger per t ash: plant landfill +92.1, avoided ash landfill -250.8, lime credit -223.7, PCC credit -75.3,
-water, soda ash, sludge and purge water +5.5, CO2 vented by the carbonators +6.8.
-
-## 5. Factors (`data/parameters/lca_factors.csv`)
-
-| key | value | unit | source | note |
+| case | net (kg CO2-eq/t ash) | footprint (kg CO2-eq/kg) | net, natural-gas steam | net, burden-free heat |
 |---|---|---|---|---|
-| `EF_SOLAR` | 0.04 | kg CO2-eq/kWh | `nrel2021`, `ipcc_ar5_annex3`, `nrel2024` | EU renewable PPA (life-cycle solar PV) |
-| `EF_GRID_KR` | 0.6928723324459998 | kg CO2-eq/kWh | `kpx2023` | Korean grid (sensitivity case) |
-| `EF_GRID_NL` | 0.4441844449318104 | kg CO2-eq/kWh | `ecoinvent311` | Netherlands medium-voltage electricity (ecoinvent 3.11 cut-off; consequential reading of host power) |
-| `EF_GRID_DE` | 0.4729561625295224 | kg CO2-eq/kWh | `ecoinvent311` | Germany medium-voltage electricity |
-| `EF_GRID_FR` | 0.07752586955970169 | kg CO2-eq/kWh | `ecoinvent311` | France medium-voltage electricity |
-| `EF_GRID_US` | 0.4844772129267511 | kg CO2-eq/kWh | `ecoinvent311` | US medium-voltage electricity (not used in the base cases) |
-| `EF_GRID_JP` | 0.6307165704689475 | kg CO2-eq/kWh | `ecoinvent311` | Japan medium-voltage electricity (not used in the base cases) |
-| `EF_STEAM_MJ` | 0.126779900830931 | kg CO2-eq/MJ | `ecoinvent311`, `ipcc2006` | Natural-gas steam (sensitivity: no host heat) |
-| `CRED_LANDFILL` | 0.2508222299062598 | kg CO2-eq/kg | `ecoinvent311` | Hazardous-waste landfill (residue + cake landfilled; ash landfill avoided) |
-| `EF_HCL` | 0.26105909353450546 | kg CO2-eq/kg solution | `ecoinvent311` | HCl 30 wt% purchased (zero at the design point) |
-| `EF_NAOH` | 0.7040315626969751 | kg CO2-eq/kg solution | `ecoinvent311` | NaOH 50 wt% purchased (zero at the design point) |
-| `EF_WATER` | 0.0004733269444279 | kg CO2-eq/kg | `ecoinvent311` | Deionized water (carbonator slurry) |
-| `EF_TAP` | 0.0011991671576907 | kg CO2-eq/kg | `ecoinvent311` | Tap water (make-up of the anolyte purge) |
-| `EF_SODA` | 0.4590610231113894 | kg CO2-eq/kg | `ecoinvent311` | Soda ash for brine softening |
-| `EF_SLUDGE` | 0.0182814225784294 | kg CO2-eq/kg | `ecoinvent311` | Softening sludge to inert landfill |
-| `COOL` | 0.021 | kWh_e/kWh_th | `model` | Electricity of the cooling-water service per kWh of heat removed |
-| `CRED_CAOH2` | 0.93 | kg CO2-eq/kg | `laveglia2022` | Displaced hydrated lime (range 0.85-0.94) |
-| `CRED_PCC` | 0.3980811347066764 | kg CO2-eq/kg | `ecoinvent311`, `ecoinvent312_change` | Displaced conventional PCC (provider reports the value as underestimated) |
-| `CV_LP` | 0.2020414665610507 | kWh_e/kWh_th | `dea_cv` | Electricity the host loses per kWh of dryer (LP) steam |
-| `CV_LT` | 0.15 | kWh_e/kWh_th | `dea_cv` | Electricity the host loses per kWh of low-temperature heat |
+| incinerator power (base) | -445.4 | 0.029 | -338.9 | -445.4 |
+| EU renewable PPA | -388.7 | 0.160 | -284.0 | -390.5 |
+| France grid | -335.6 | 0.284 | -232.5 | -339.0 |
+| Netherlands grid | +183.8 | 1.493 | +270.6 | +164.1 |
+| Germany grid | +224.5 | 1.588 | +310.1 | +203.6 |
+| Korean grid | +536.0 | 2.313 | +611.8 | +505.3 |
 
-The pool columns `GWP_solar_t_ash` / `GWP_grid_t_ash` (EU PPA / Netherlands grid, heat burdened at the same factor) are
-linear in the power factor, so the GWP of every campaign run at any other factor (e.g. incinerator power, EF 0) follows by
-linear interpolation (`pool.gwp_at`), which is what the NSGA-II search uses.
+The net balance is zero at a power factor of 0.310 kg CO2-eq/kWh. The product footprint equals that of the conventional
+products at 0.195 kg CO2-eq/kWh (SI Section S12).
+
+## 5. Design pool
+
+`data/pool/pool_261116cal.csv` records the net GWP of every design as results: `GWP_host_t_ash` (incinerator power),
+`GWP_solar_t_ash` (EU PPA) and `GWP_grid_t_ash` (Netherlands grid). The surrogate and the NSGA-II search read these columns.
