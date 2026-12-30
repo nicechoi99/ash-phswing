@@ -1,14 +1,14 @@
 # Techno-economic basis
 
-Every number below is read by the code from `data/parameters/*.csv`; the tables in this file are rendered from those
-CSV files, so the CSV is the single source. Source keys resolve in `data/parameters/sources.csv` (reproduced at the end).
+The model reads cost and design parameters from `data/parameters/*.csv`; the tables in this file are rendered from those
+CSV files. Source keys resolve in `data/parameters/sources.csv` (reproduced at the end).
 Design-point values quoted in the text are the outputs of `scripts/run_base_case.py` (EU base case of the article).
 
 ## 1. Scope and plant
 
 * Co-located plant at the host incinerator: 240 kt/yr of dry fly ash received at the gate (30 t/h dry ash, fed as a slurry
-  with 30 t/h process water), 8,000 h/yr, 5 M HCl (16.83 wt%), Stage III pH 13.0, Stage III NaOH (NAOH2) at 5 N (17 wt%, 75.0 t/h), measured CaCl2 in
-  the feed (14.7 wt%).
+  with 30 t/h process water), 8,000 h/yr, 5 M HCl (16.83 wt%), Stage III pH 13.0, Stage III NaOH (NAOH2) at 5 N (17 wt%, 75.0 t/h), and a CaCl2 equivalent of
+  14.7 wt% inferred from the GIE leachate charge balance.
 * Flowsheet results come from Aspen Plus V14 (ELECNRTL, RGibbs stages); the cost model reads the saved results
   (`data/aspen/design_COMP_p130.json`). Stage V carbonation is costed outside the flowsheet: the Ca(OH)2 of stream CAOH2 is
   carbonated with the CO2 released in Stages I-III (streams 1CO2/2CO2/3CO2), the rest is sold as Ca(OH)2.
@@ -71,12 +71,58 @@ compressor, against 139.6 t/h and 4.76 MW from the cost model. The cost model do
 
 ### 3.3 Chlor-alkali plant
 
-The membrane chlor-alkali plant enters at total-direct-capital level: $1,405 per (t Cl2/yr) (Schmittinger, Ullmann's),
-with its rectifier re-costed from the Stinn Eq. 7 value ($1,155.5/kW) to the BREF electricity-supply value ($506/kW) at
-0.27875 kW DC per t Cl2/yr: 1,405 - (1,155.5 - 506) x 0.27875 = $1,223.9 per t Cl2/yr, times the installed capacity
-(NaOH duty x 8,000 h / 1.128 = 114.7 kt Cl2/yr) = $140.4 M (`tea.chlor_alkali_usd_per_t`). It carries the location factor
-but not site, service, allocation or contingency (it is a TDC-level value). The cells: CE 0.96, 2.832 V, 6 kA/m2,
-1,881 m2 active area, 32.0 MW DC.
+The European base case uses **$1,224 per tonne of annual Cl2 capacity**. At 114.791 kt Cl2/yr,
+this gives $140.50 million of total direct capital (TDC), including the rectifier and brine softening.
+The location factor applies to this amount. The model adds no further site, service, allocation or
+contingency charges to the chlor-alkali TDC. The membrane area is 1,883 m2 at 6 kA/m2 and 96% current efficiency.
+
+**Plant scope.** The starting estimate is $1,405 per tonne of annual Cl2 capacity for a complete plant
+(Schmittinger et al., section 9.2.1, lower US greenfield estimate). Here the cells supply NaOH for dilution
+and Cl2 for direct HCl synthesis. The design omits caustic concentration and chlorine liquefaction.
+`tea.chlor_alkali_usd_per_t` subtracts one fixed allowance for these two operations from the gross input.
+The rectifier stays in the plant cost.
+
+**Basis of the allowance.** The study adopts $181.05788125 per tonne of annual capacity to preserve the
+archived applied cost of $1,223.94211875. The extra digits allow exact numerical reproduction.
+Version 1.0.3 derived the same difference from a rectifier substitution, (1,155.535 - 506) x 0.27875.
+The complete-plant estimate does not identify that rectifier cost separately. The current model treats
+the difference as a scope assumption. The two calculations below check its magnitude independently.
+
+Table 4.5 of the [chlor-alkali BREF](https://doi.org/10.2791/13138) gives conversion costs for a
+100 kt/yr mercury-cell plant. We use the **upper** line items for caustic concentration (EUR 50)
+and chlorine liquefaction (EUR 27) per tonne of annual Cl2 capacity. The study scales these
+amounts by 1.925, the ratio of its $1,925 benchmark to the EUR 1,000 new-plant estimate on p. 138.
+The first calculation includes equipment and installation only. The second applies the ratio of
+total conversion cost to installed equipment cost at the high end (553/403). Transferring these
+conversion costs to a new plant is an assumption. The two estimates illustrate the effect of
+overhead allocation. They are neither vendor quotations nor bounds on all plausible costs.
+
+| Cost basis | Allowance ($ per t Cl2/yr) | Applied ($ per t Cl2/yr) | EU NPV (M$) |
+|---|---:|---:|---:|
+| Article base case | 181.06 | 1,223.94 | +7.74 |
+| Equipment and installation, 77 x 1.925 | 148.23 | 1,256.78 | +2.91 |
+| Including proportional overheads, 77 x 1.925 x 553/403 | 203.40 | 1,201.60 | +11.03 |
+| Complete plant for comparison | 0 | 1,405.00 | -18.93 |
+
+The comparison holds the fee at $358.516/t of ash and electricity at $0.05/kWh. To reproduce the rows
+from the repository root, first run `python -m pip install -e .`.
+
+```python
+from ash_phswing import params, tea
+
+case = tea.base_case("EU")
+inputs = params.tea()
+key = "chloralkali.excluded_scope_usd_per_t_cl2"
+equipment = (50 + 27) * 1.925
+for allowance in (inputs[key], equipment, equipment * 553 / 403, 0):
+    result = tea.evaluate(case, T={**inputs, key: allowance})
+    capex = tea.report(result)["CAPEX"]
+    print(capex["chlor_alkali_usd_per_t_cl2_applied"], result["NPV"])
+```
+
+The `ca_usd_per_t_cl2` case input is always gross. Set the allowance to zero when supplying
+an estimate that already excludes both operations. See [the sensitivity analysis](optimization_sensitivity.md)
+for the gross input ranges and the fixed deduction used in the published scenarios.
 
 ### 3.4 Factor stack (Seider)
 
@@ -188,10 +234,8 @@ $332/t in Korea (2.2 times) and $362/t in Japan (1.08 times the 50,000 JPY/t fee
 
 | key | value | unit | source | note |
 |---|---|---|---|---|
-| `chloralkali.capital_usd_per_t_cl2` | 1405 | $/(t Cl2/yr) | `schmittinger2011` | Chlor-alkali plant at total-direct-capital level; range 1184 (Hanwha 2021) to 1925 (BREF) |
-| `chloralkali.rectifier_stinn_usd_kw` | 1155.535 | $/kW | `stinn2020` | Rectifier cost of Stinn Eq. 7 at this plant (contained in the per-t value above) |
-| `chloralkali.rectifier_bref_usd_kw` | 506 | $/kW | `bref_cak2014` | BREF CAK 2014 Table 4.4 electricity supply EUR 81/t Cl2 at 38.9 MW; replaces the Stinn rectifier |
-| `chloralkali.dc_kw_per_t_cl2_yr` | 0.27875 | kW/(t Cl2/yr) | `stinn2020` | DC power per annual t Cl2 at the reference design (37055.507 kW / 132934.553 t/yr) |
+| `chloralkali.capital_usd_per_t_cl2` | 1405 | $/(t Cl2/yr) | `schmittinger2011` | Gross plant direct investment including rectifier. Gross sensitivity range 1184 to 1925 |
+| `chloralkali.excluded_scope_usd_per_t_cl2` | 181.05788125 | $/(t Cl2/yr) | `model` | Fixed allowance for caustic concentration and chlorine liquefaction. See TEA_basis section 3.3 for provenance and BREF Table 4.5 comparison |
 | `chloralkali.naoh_per_cl2` | 1.128 | t NaOH/t Cl2 | `stoich` | Mass ratio used for the installed Cl2 capacity |
 
 **electrolysis** (used in `tea.cost_dict -> capex.estimate (cells), opex.estimate (power, membranes)`)
@@ -371,7 +415,7 @@ $332/t in Korea (2.2 times) and $362/t in Japan (1.08 times the 50,000 JPY/t fee
 | `aace18r97` | AACE International Recommended Practice 18R-97, Cost estimate classification system (Class 4: -15 to -30 % / +20 to +50 %; -20/+30 % used) |  |
 | `schmittinger2011` | Schmittinger, P. et al., Chlorine, Ullmann's Encyclopedia of Industrial Chemistry, Wiley-VCH, 2011 | https://doi.org/10.1002/14356007.a06_399.pub3 |
 | `stinn2020` | Stinn, C., Allanore, A., Estimating the capital costs of electrowinning processes, Electrochem. Soc. Interface 29 (2020) 44-49 (Eq. 7 rectifier term) | https://doi.org/10.1149/2.F06202IF |
-| `bref_cak2014` | European Commission JRC, Best Available Techniques Reference Document for the Production of Chlor-alkali, 2014 (Table 4.4 electricity supply EUR 81-121/t Cl2; 2.4 MWh AC/t Cl2 new bipolar membrane cells; membranes EUR 500/m2, doubled with gaskets p.177) | https://doi.org/10.2791/13138 |
+| `bref_cak2014` | European Commission JRC, Best Available Techniques Reference Document for the Production of Chlor-alkali, 2014 (Table 4.5 conversion costs for caustic concentration and chlorine liquefaction; 2.4 MWh AC/t Cl2 new bipolar membrane cells; membranes EUR 500/m2, doubled with gaskets p.177) | https://doi.org/10.2791/13138 |
 | `eurochlor_is12` | Euro Chlor, Electrolysis and production costs, Information Sheet 12, November 2023 (electricity 2.27-2.94 MWh/t Cl2) | https://www.eurochlor.org |
 | `hanwha2021` | Korea Herald, 21 Dec 2021: Hanwha Solutions to spend KRW 338 billion ($283.3 million) to add 270,000 t of chlor-alkali capacity (Yeosu) -> $1,184/t Cl2/yr nominal (code comment; full citation to be completed by the authors) |  |
 | `tk_nucera` | thyssenkrupp nucera, BM2.7 v7 membrane electrolyser specification: 1,960 kWh DC/t NaOH at 6 kA/m2 (code comment; full citation to be completed by the authors) |  |

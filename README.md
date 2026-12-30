@@ -7,14 +7,14 @@
 Code and data behind the techno-economic, life cycle and optimization results of
 
 > J. Choi, K. Jang, W. Hyun, K.B. Lee, C. Kim, U. Lee, *Circular pH-swing-based mineral carbonation process using municipal
-> solid waste incineration fly ash with in situ electrolytic reagent regeneration*, manuscript submitted to Chemical
+> solid waste incineration fly ash with integrated electrolytic reagent regeneration*, manuscript submitted to Chemical
 > Engineering Journal (2026).
 
 ## Overview
 
 - The plant treats 240 kt/yr of dry fly ash received at the gate of a large host incinerator. Stage I leaches the ash with HCl
-  at a dose calibrated on the measured neutralization endpoint, Stage II precipitates magnesium and the heavy metals with NaOH
-  at pH 11.0, and Stage III precipitates Ca(OH)2 at pH 13.0.
+  at a dose calibrated to the onset of aluminum dissolution. Stage II precipitates magnesium and heavy metals with NaOH
+  at pH 11.0. Stage III precipitates Ca(OH)2 at pH 13.0.
 - Stage IV concentrates the NaCl brine by mechanical vapor recompression (MVR), electrolyzes it in membrane chlor-alkali
   cells and burns the chlorine with the hydrogen to HCl, so the plant buys no HCl or NaOH. Stage V carbonates part of the
   Ca(OH)2 to CaCO3 with the CO2 released in Stage I.
@@ -40,11 +40,11 @@ themselves; `pip install -e .` is optional. The Aspen Plus drivers in `scripts/a
 
 | command | reproduces | article item |
 |---|---|---|
-| `python -m pytest tests` | 20 checks against the published values (about 5 min) | all items below |
+| `python -m pytest tests` | 21 checks against the published values (about 5 min) | all items below |
 | `python scripts/run_base_case.py` | EU base case: capital, operating cost, revenue, NPV, levelized cost, break-even fee, GWP | Section 2.3, Fig. 4b-f, SI Tables S17, S19 and S20 |
 | `python scripts/run_regions.py` | Europe, United States, Korea and Japan (50,000 and 65,000 JPY/t) | SI Table S27, SI Fig. S14 |
 | `python scripts/run_ph3_ladder.py` | Stage III pH 12.2-14.0 and the choice of the design pH | Fig. 3b, SI Fig. S11 |
-| `python scripts/run_sensitivity.py` | uniform +-20 % and sourced-range tornados (the uniform one also returns a total-capital bar, which Fig. 6a replaces with the Class 4 accuracy band of Section 2.5) | Fig. 6a, SI Table S29 |
+| `python scripts/run_sensitivity.py` | one-at-a-time ±20% and sourced-range sensitivities, with the chlor-alkali allowance fixed | Fig. 6a, SI Table S29 |
 | `python scripts/run_montecarlo.py` | 3,000 triangular draws per region on the sourced ranges | code availability only (ranges of SI Table S29) |
 | `python scripts/run_surrogate_shap.py` | Gaussian-process surrogate of the 955 calibrated-dose designs: five-fold CV, learning curve, SHAP, elasticities | Fig. 6b, SI Section S14, SI Fig. S18 |
 | `python scripts/run_nsga2.py` | NSGA-II fronts of EU NPV against net GWP on the surrogate, inside its trust region; Aspen re-solve of the 13 front designs | Fig. 5d, SI Section S14 |
@@ -54,6 +54,10 @@ Run the commands from the repository root (`python -X utf8 ...` on Windows conso
 the published values and writes JSON and CSV files to `results/`.
 
 ## Recorded outputs
+
+The [chlor-alkali cost calculation](docs/TEA_basis.md#33-chlor-alkali-plant) explains the
+$1,405 gross investment, the $181 allowance for omitted equipment and the $1,224 applied cost
+per tonne of annual chlorine capacity. It includes a runnable comparison of four cost assumptions.
 
 Produced by the commands above with the pinned versions; every value agrees with the article to the printed precision.
 
@@ -118,6 +122,11 @@ bisection on the NaOH feed outside the flowsheet; Stage I is pinned at the calib
 
 ## Changes
 
+- Unreleased. The chlor-alkali estimate now retains the rectifier and explicitly allows
+  for the omission of caustic concentration and chlorine liquefaction. The numerical results match
+  v1.0.3. The archived version uses the earlier rectifier calculation. For custom parameter files,
+  replace the two rectifier cost keys and the reference DC power intensity with
+  `chloralkali.excluded_scope_usd_per_t_cl2` (see the parameter table in docs/TEA_basis.md).
 - 1.0.3 (2026-12-15): every result follows the article on its final basis. The electrolyte chemistry of the Aspen Plus
   model carries the CaOH+ ion pair; the design point, the Stage III pH ladder, both campaigns and the calibrated-dose pool
   (955 designs) were re-solved on it, and the reference values, tests and documentation were updated (EU NPV +7.7 M$).

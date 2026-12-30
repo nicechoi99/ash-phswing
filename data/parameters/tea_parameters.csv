@@ -25,10 +25,8 @@ capital.utility_alloc_elec_coef,2900000,$,seider2016,Utility-plant allocation: 2
 capital.utility_alloc_elec_exp,0.83,-,seider2016,See above
 capital.utility_alloc_cw_coef,1100,$,seider2016,Utility-plant allocation: 1100 S_cw^0.68 (S in gpm) x CEPCI ratio
 capital.utility_alloc_cw_exp,0.68,-,seider2016,See above
-chloralkali.capital_usd_per_t_cl2,1405,$/(t Cl2/yr),schmittinger2011,Chlor-alkali plant at total-direct-capital level; range 1184 (Hanwha 2021) to 1925 (BREF)
-chloralkali.rectifier_stinn_usd_kw,1155.535,$/kW,stinn2020,Rectifier cost of Stinn Eq. 7 at this plant (contained in the per-t value above)
-chloralkali.rectifier_bref_usd_kw,506,$/kW,bref_cak2014,BREF CAK 2014 Table 4.4 electricity supply EUR 81/t Cl2 at 38.9 MW; replaces the Stinn rectifier
-chloralkali.dc_kw_per_t_cl2_yr,0.27875,kW/(t Cl2/yr),stinn2020,DC power per annual t Cl2 at the reference design (37055.507 kW / 132934.553 t/yr)
+chloralkali.capital_usd_per_t_cl2,1405,$/(t Cl2/yr),schmittinger2011,Gross plant direct investment including rectifier. Gross sensitivity range 1184 to 1925
+chloralkali.excluded_scope_usd_per_t_cl2,181.05788125,$/(t Cl2/yr),model,Fixed allowance for caustic concentration and chlorine liquefaction. See TEA_basis section 3.3 for provenance and BREF Table 4.5 comparison
 chloralkali.naoh_per_cl2,1.128,t NaOH/t Cl2,stoich,Mass ratio used for the installed Cl2 capacity
 electrolysis.energy_kwh_per_t_naoh,2162.8209929078016,kWh/t NaOH,bref_cak2014,2400 kWh AC/t Cl2 (BREF bipolar membrane) / 1.12816 + 35.46 kWh/t other loads; range 2.27-2.94 MWh/t Cl2 (Euro Chlor IS12)
 electrolysis.current_efficiency,0.96,-,schmittinger2011,Membrane cell NaOH current efficiency (3-7 % loss -> 0.93-0.97)
@@ -37,7 +35,7 @@ electrolysis.current_density,6000,A/m2,tk_nucera,Membrane current density
 electrolysis.element_area_m2,2.72,m2,tk_nucera,Active area per element (reporting only)
 electrolysis.hcl_synthesis_efficiency,0.985,-,energystar2025,Cl2 + H2 -> HCl synthesis conversion 98-99 % (also divides the cell duty)
 electrolysis.membrane_area_per_t_yr,0.014541774709106267,m2/(t NaOH/yr),stoich,1 / (j x 8000 h x 3600 s x CE / F x M_NaOH)
-electrolysis.membrane_usd_m2,1000,$/m2,bref_cak2014,Membrane replacement, BREF p.177 average EUR 500/m2 (2010) = $963 in 2025 dollars, rounded up; 1925 $/m2 with gaskets as the high end
+electrolysis.membrane_usd_m2,1000,$/m2,bref_cak2014,"Membrane replacement, BREF p.177 average EUR 500/m2 (2010) = $963 in 2025 dollars, rounded up; 1925 $/m2 with gaskets as the high end"
 electrolysis.membrane_life_yr,4,yr,bref_cak2014,Membrane replacement interval
 regen.anolyte_g_l,220,g/L NaCl,schmittinger2011,Depleted anolyte purged to control sulfate
 regen.anolyte_density,1.148,kg/L,schmittinger2011,Density of the depleted anolyte
@@ -78,8 +76,8 @@ design.carbonator_density,1100,kg/m3,model,Carbonator slurry density
 design.stage5_cascade,1,-,experiment,"1 = three batch carbonators in rotation plus one filling, sized from the measured CO2 uptake (Aspen R-501 to R-503 as time-averaged positions); 0 = earlier stoichiometric carbonator"
 design.stage5_capture,0.9242047475,-,experiment,"CO2 fixed per mol CO2 treated by the three-vessel batch rotation (report Tables 34-35, HCl x GIE)"
 design.stage5_ca_per_co2,0.9430380,mol/mol,experiment,Ca(OH)2 charged per mol CO2 treated (final conversion 0.98)
-design.stage5_heat_mj_per_kmol,115.08,MJ/kmol,aspen,Carbonation heat removed by cooling water per kmol CaCO3 (Aspen carbonators, unchanged by the batch rotation)
-design.stage5_vol1_m3_per_kmolh,0.1547429,m3/(kmol/h),experiment,Batch vessel 1 charge volume per kmol/h of CO2 treated (5 wt% slurry, 439 s period)
+design.stage5_heat_mj_per_kmol,115.08,MJ/kmol,aspen,"Carbonation heat removed by cooling water per kmol CaCO3 (Aspen carbonators, unchanged by the batch rotation)"
+design.stage5_vol1_m3_per_kmolh,0.1547429,m3/(kmol/h),experiment,"Batch vessel 1 charge volume per kmol/h of CO2 treated (5 wt% slurry, 439 s period)"
 design.stage5_vol2_m3_per_kmolh,0.1547429,m3/(kmol/h),experiment,Batch vessel 2
 design.stage5_vol3_m3_per_kmolh,0.1547429,m3/(kmol/h),experiment,Batch vessel 3
 design.stage5_vol4_m3_per_kmolh,0.1547429,m3/(kmol/h),experiment,Batch vessel 4 (filling)

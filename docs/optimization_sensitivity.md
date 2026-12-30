@@ -72,10 +72,25 @@
 * Trust region: a design is feasible only where the predictive standard deviation of each objective GP is at most 2.5 times its
   cross-validated MAE, so the search stays where the campaign has data.
 * pymoo NSGA-II, population 100, 200 generations, seed 1.
+* Reproducing the exact front also depends on the numerical environment. On the Windows reference machine,
+  Python 3.14.4 with the pinned dependencies and the default OpenBLAS setting (24 threads) reproduced the
+  archived extrema. Restricting OpenBLAS to three threads changed the incinerator-power NPV extrema
+  despite the fixed seed. The base-case cash flow is evaluated separately from this search.
 * Aspen check (`data/pool/nsga2_aspen_check_261117.csv`): the 13 front designs were solved in Aspen Plus with the campaign
   protocol and priced; all converged, and the incinerator-power front reaches +12.1 M$.
 
 ## 5. One-at-a-time sensitivity (`src/ash_phswing/sensitivity.py`, `scripts/run_sensitivity.py`)
+
+**Chlor-alkali capital.** All inputs in the sensitivity and Monte Carlo files are gross costs per
+tonne of annual Cl2 capacity. The [plant scope allowance](TEA_basis.md#33-chlor-alkali-plant)
+remains fixed at $181.06 for caustic concentration and chlorine liquefaction. Applying one allowance
+to every source is a modeling convention. The source plants may differ in equipment scope.
+
+* Fig. 6a varies $1,405 by ±20% ($1,124 to $1,686) before the deduction. The resulting applied
+  cost is $943 to $1,505, or ±22.96% relative to the applied base. EU NPV changes by ±$41.4 million.
+* The sourced sensitivity and Monte Carlo analysis use $1,184, $1,405 and $1,925 as the low,
+  central and high gross inputs. After the deduction these are $1,003, $1,224 and $1,744
+  (SI Table S29). Only the gross cost varies across these scenarios for this parameter.
 
 * **Uniform +-20 %** (Main Fig. 6a): treatment fee (with the residue landfill rate), product prices, total capital (location
   factor), chlor-alkali $/t, power price, electrolysis energy, maintenance rate, labor rate, surplus HCl price, host steam price,

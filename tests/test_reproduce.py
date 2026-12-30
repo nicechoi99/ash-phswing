@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from ash_phswing import tea, lca, sensitivity, montecarlo, pool, paths, flowsheet, pool_pricing
+from ash_phswing import params, tea, lca, sensitivity, montecarlo, pool, paths, flowsheet, pool_pricing
 
 REF = json.load(open(os.path.join(paths.DATA, 'reference', 'canon_261026n5_reference.json'), encoding='utf-8'))
 
@@ -32,6 +32,30 @@ def test_eu_base_case_printed_precision(eu):
     assert round(rep['products']['total_kt'], 1) == 103.1
     assert round(rep['products']['CaOH2_kt'], 1) == 57.7
     assert round(rep['products']['PCC_kt'], 1) == 45.4
+
+
+def test_chlor_alkali_scope(eu):
+    case, _, rep = eu
+    capex = rep['CAPEX']
+    gross = capex['chlor_alkali_usd_per_t_cl2_gross']
+    allowance = capex['chlor_alkali_usd_per_t_cl2_excluded']
+    applied = capex['chlor_alkali_usd_per_t_cl2_applied']
+    assert gross == 1405
+    assert allowance == pytest.approx(181.05788125)
+    assert applied == pytest.approx(gross - allowance)
+    assert capex['chlor_alkali_TDC'] == pytest.approx(applied * rep['Cl2_kt'] / 1000)
+    T = params.tea()
+    for value, expected in [(1184, 1003), (1925, 1744), (0.8 * gross, 943), (1.2 * gross, 1505)]:
+        actual = tea.chlor_alkali_usd_per_t(case.with_(ca_usd_per_t_cl2=value), T)
+        assert round(actual) == expected
+        assert actual == pytest.approx(value - allowance)
+    T['chloralkali.excluded_scope_usd_per_t_cl2'] = 0
+    comparison = tea.evaluate(case, T=T)
+    assert tea.report(comparison)['CAPEX']['chlor_alkali_usd_per_t_cl2_applied'] == gross
+    assert round(comparison['NPV'], 1) == -18.9
+    T['chloralkali.excluded_scope_usd_per_t_cl2'] = gross
+    with pytest.raises(ValueError, match='allowance'):
+        tea.chlor_alkali_usd_per_t(case, T)
 
 
 def test_eu_breakevens(eu):

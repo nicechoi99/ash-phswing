@@ -52,6 +52,10 @@ def main():
                  ('Footprint, incinerator power (kg CO2-eq/kg)', '%.3f' % L['base']['footprint_per_kg'], '%.3f' % lref['base']['footprint_per_kg']),
                  ('Footprint, EU PPA (kg CO2-eq/kg)', '%.3f' % ppa['footprint_per_kg'], '%.3f' % lp['footprint_per_kg'])]
     print('Base case %s (%s): fee $%.1f/t, host power $%.3f/kWh' % (a.region, case.label, case.fee_usd_t, case.elec_usd_kwh))
+    capex = rep['CAPEX']
+    print('Chlor-alkali capital ($ per t Cl2/yr): %.2f gross - %.2f excluded = %.2f applied' % (
+        capex['chlor_alkali_usd_per_t_cl2_gross'], capex['chlor_alkali_usd_per_t_cl2_excluded'],
+        capex['chlor_alkali_usd_per_t_cl2_applied']))
     print(C.table([list(r) for r in rows], ['quantity', 'this code', 'published']))
     out = dict(case=case.as_dict(), report=rep, breakeven=be, lca=L, comparison=[dict(quantity=r[0], model=r[1], published=r[2]) for r in rows])
     p = C.write_json('base_case_%s.json' % a.region, out)

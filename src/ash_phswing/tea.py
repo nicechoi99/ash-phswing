@@ -39,7 +39,7 @@ class Case:
     steam_lt_usd_gj: float = 0.0
     wage_usd_h: float = 40.0
     location_factor: float = 1.0
-    ca_usd_per_t_cl2: float = 1405.0          # chlor-alkali plant, $/(t Cl2/yr), TDC level, incl. Stinn rectifier
+    ca_usd_per_t_cl2: float = 1405.0          # chlor-alkali plant, $/(t Cl2/yr), gross TDC before scope adjustment
     energy_kwh_per_t_naoh: float = 0.0
     membrane_usd_m2: float = 1000.0
     membrane_life_yr: float = 4.0
@@ -100,9 +100,15 @@ def cost_dict(case, T):
 
 
 def chlor_alkali_usd_per_t(case, T):
-    """$/(t Cl2/yr) applied: the per-t value with its Stinn rectifier replaced by the BREF rectifier."""
-    return case.ca_usd_per_t_cl2 - (T['chloralkali.rectifier_stinn_usd_kw'] - T['chloralkali.rectifier_bref_usd_kw']) \
-        * T['chloralkali.dc_kw_per_t_cl2_yr']
+    """Direct investment per t Cl2/yr after excluding caustic concentration and chlorine liquefaction.
+
+    The gross plant estimate includes the rectifier. Keep the scope allowance fixed
+    when varying the gross estimate (Fig. 6a and SI Table S29).
+    """
+    allowance = T['chloralkali.excluded_scope_usd_per_t_cl2']
+    if not 0 <= allowance < case.ca_usd_per_t_cl2:
+        raise ValueError('Chlor-alkali allowance must be nonnegative and below gross capital')
+    return case.ca_usd_per_t_cl2 - allowance
 
 
 def _feeds(pd_):
@@ -243,6 +249,8 @@ def report(q):
                  land=ed['C_land'] / M, working_capital=ed['C_WC'] / M,
                  MVR_bare_module=(bc['evaporator_BM'] + bc['compressor_BM']) / M,
                  bare_module_by_section={k: sum(v) / M for k, v in q['CapitalCost'].items()},
+                 chlor_alkali_usd_per_t_cl2_gross=case.ca_usd_per_t_cl2,
+                 chlor_alkali_usd_per_t_cl2_excluded=case.ca_usd_per_t_cl2 - q['_k']['ca_per_t'],
                  chlor_alkali_usd_per_t_cl2_applied=q['_k']['ca_per_t'])
     el = q['Electrolysis']
     ut = q['C_utilities']
